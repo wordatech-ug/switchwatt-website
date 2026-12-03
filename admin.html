@@ -325,13 +325,26 @@ async function renderLogger(){
   app.querySelectorAll('[data-dlweg]').forEach(function(b){b.onclick=async function(){if(!confirm('Eintrag wirklich entfernen?'))return;try{await SW.rest('dv_logger?id=eq.'+b.dataset.dlweg,{method:'DELETE'});renderLogger();}catch(x){alert(x.message);}};});
 }
 async function renderImport(){
-  var man=await SW.rest('import_manifest?select=h,quelle,anlage_id,art,monat,erledigt_at&limit=5000');
+  var man=await SW.rest('import_manifest?select=h,quelle,anlage_id,art,monat,erledigt_at,dokument_id,ausgelesen_at&limit=5000');
   var ids=Array.from(new Set(man.map(function(m){return m.anlage_id;})));
   var al=ids.length?await SW.rest('anlagen?select=id,name,owner&id=in.('+ids.join(',')+')'):[];
   var A={};al.forEach(function(a){A[a.id]=a;});var M={};man.forEach(function(m){M[m.h]=m;});
   var fertig=man.filter(function(m){return m.erledigt_at;}).length;
   app.innerHTML='<p style="margin-top:28px"><a href="#/">← Übersicht</a></p><h1>Abrechnungen übernehmen</h1><p class="sw-muted">Hinterlegt ist eine Liste, welche Datei zu welcher Anlage und welchem Monat gehört. Ordner auswählen – übernommen werden nur Dateien aus dieser Liste, alles andere bleibt unberührt. Es wird nichts im Ordner verändert und keine Prüfung und keine Mail ausgelöst. Bereits übernommene Dateien werden übersprungen, Sie können also jederzeit neu starten.</p>'+
   '<section class="sw-card"><p><b>'+fertig+' von '+man.length+'</b> Dateien sind bereits übernommen.</p><label for="im_dir">Ordner auswählen (z. B. „02 Unterlagen für die Steuer – Sharepoint“)</label><input type="file" id="im_dir" webkitdirectory multiple><div id="im_info" style="margin-top:12px"></div><div id="im_err"></div></section>';
+  var vt=man.filter(function(m){return m.art==='vertrag'&&m.dokument_id&&!m.ausgelesen_at;});
+  if(vt.length){
+    var dn={};(await SW.rest('dokumente?select=id,dateiname&id=in.('+vt.map(function(m){return m.dokument_id;}).join(',')+')')).forEach(function(d){dn[d.id]=d.dateiname||'';});
+    // Ältere Verträge zuerst, Nachträge und Folgeverträge (EWE) zuletzt: der zuletzt gelesene gilt
+    vt.sort(function(x,y){var r=function(m){return /nachtrag|ewe/i.test(dn[m.dokument_id])?1:0;};return r(x)-r(y);});
+    var sec=document.createElement('section');sec.className='sw-card';
+    sec.innerHTML='<h2>Verträge auslesen</h2><p class="sw-muted">'+vt.length+' übernommene Verträge sind noch nicht ausgelesen. Die Angaben (Entgelt, Laufzeit, Fristen) werden in die jeweilige Anlage übernommen – pro Vertrag etwa 20–30 Sekunden. Keine Mails.</p><button class="sw-btn" id="vt_go">'+vt.length+' Verträge auslesen</button><div id="vt_lauf"></div>';
+    app.appendChild(sec);
+    $('#vt_go').onclick=async function(){this.disabled=true;var ok=0,fe=[];
+      for(var i=0;i<vt.length;i++){var m=vt[i];$('#vt_lauf').innerHTML='<p style="margin-top:12px">Lese '+(i+1)+' von '+vt.length+': '+E((A[m.anlage_id]||{}).name||'')+' – '+E(dn[m.dokument_id])+' …</p>';
+        try{var r=await SW.fn('auslesen',{dokument_id:m.dokument_id});if(!r||!r.ok)throw new Error((r&&r.error)||'Fehler');await SW.rest('import_manifest?h=eq.'+m.h,{method:'PATCH',body:{ausgelesen_at:new Date().toISOString()}});ok++;}catch(x){fe.push(((A[m.anlage_id]||{}).name||'')+' – '+dn[m.dokument_id]+': '+x.message);}}
+      $('#vt_lauf').innerHTML=msg(fe.length?'err':'ok','Fertig: '+ok+' ausgelesen'+(fe.length?', '+fe.length+' Fehler – Seite neu laden und nochmal starten.':'.'))+(fe.length?'<pre style="white-space:pre-wrap">'+E(fe.join('\n'))+'</pre>':'');};
+  }
   var plan=[];
   $('#im_dir').onchange=async function(){
     var fs=Array.from(this.files||[]);plan=[];var bekannt=0,schon=0;

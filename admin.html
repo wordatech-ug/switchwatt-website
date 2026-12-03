@@ -371,13 +371,92 @@ async function renderImport(){
     $('#im_lauf').innerHTML+=msg(fehler.length?'err':'ok','Fertig: '+ok+' übernommen'+(fehler.length?', '+fehler.length+' Fehler – einfach den Ordner nochmal auswählen, Übernommenes wird übersprungen.':'.'))+(fehler.length?'<details><summary>Fehler anzeigen</summary><pre style="white-space:pre-wrap">'+E(fehler.join('\n'))+'</pre></details>':'');
   }
 }
-async function route(){var h=location.hash||'#/';try{if(h.indexOf('#/a/')===0){var ps=h.slice(4).split('/');await renderOne(ps[0]);if(ps[1]==='angebot'){var t=$('#sec_ang');if(t){t.scrollIntoView();}return;}}else if(h.indexOf('#/k/')===0)await renderKunde(h.slice(4));else if(h==='#/logger')await renderLogger();else if(h==='#/import')await renderImport();else await renderList();}catch(x){app.innerHTML=msg('err',x.message);}window.scrollTo(0,0);}
+// ---------- Testsammlung für den Abrechnungs-Check ----------
+// Jeder Fall = Anlage + Monat mit Sollwerten (erwarteter Status, erwartete Prüfpunkte, gelesene Werte), im Tandem mit Kyra festgelegt.
+// Der Check läuft im Testmodus (keine Änderungen an Anlage, Dokumenten, Prüfungen). Nach jeder Check-Änderung: alle Fälle müssen grün sein.
+var STUFE={ok:['ok','#22C55E'],info:['Info','#8FA6FF'],gelb:['gelb','#EAB308'],rot:['rot','#F04438']};
+var STATUS={gruen:['grün','#22C55E'],gelb:['gelb','#EAB308'],rot:['rot','#F04438']};
+function stBadge(s,m){var x=(m||STUFE)[s]||[s||'–','#71717A'];return '<span class="sw-badge" style="--c:'+x[1]+'">'+E(x[0])+'</span>';}
+function tWerte(r){var g=(r&&r.gelesen)||{},dv=g.dv||{},nb=g.nb||{},k=(r&&r.kennzahlen)||{};
+  var pa=(dv.positionen||[]).filter(function(p){return p.art==='pauschale';}).reduce(function(s,p){return s+(Number(p.betrag_eur)||0);},0);
+  return {dv_menge_kwh:dv.menge_kwh!=null?Number(dv.menge_kwh):null,dv_marktwert_ct:dv.marktwert_ct!=null?Number(dv.marktwert_ct):null,dv_pauschale_eur:(dv.positionen||[]).some(function(p){return p.art==='pauschale';})?Math.round(pa*100)/100:null,dv_auszahlung_eur:dv.auszahlung_eur!=null?Math.abs(Number(dv.auszahlung_eur)):null,nb_menge_kwh:nb.menge_kwh!=null?Number(nb.menge_kwh):null,marktpraemie_eur:k.marktpraemie_eur!=null&&(g.nb)?Math.round(Number(k.marktpraemie_eur)*100)/100:null};}
+var WNAME={dv_menge_kwh:'DV Menge (kWh)',dv_marktwert_ct:'DV Marktwert (ct/kWh)',dv_pauschale_eur:'DV Pauschale (€)',dv_auszahlung_eur:'DV Auszahlung (€)',nb_menge_kwh:'NB Menge (kWh)',marktpraemie_eur:'Marktprämie (€)'};
+function tVergleich(soll,r){var ab=[];if(!soll)return null;
+  if(soll.status!==r.status)ab.push('Status: erwartet '+soll.status+', ist '+r.status);
+  var P=r.punkte||[];
+  (soll.punkte||[]).forEach(function(s){var p=P.find(function(x){return x.titel===s.titel;});if(!p)ab.push('Punkt fehlt: '+s.titel+' ('+s.stufe+')');else if(p.stufe!==s.stufe)ab.push('Punkt „'+s.titel+'“: erwartet '+s.stufe+', ist '+p.stufe);});
+  P.forEach(function(p){if((p.stufe==='rot'||p.stufe==='gelb')&&!(soll.punkte||[]).some(function(s){return s.titel===p.titel;}))ab.push('Unerwartete Warnung: '+p.titel+' ('+p.stufe+')');});
+  (soll.verboten||[]).forEach(function(t){if(P.some(function(p){return p.titel===t;}))ab.push('Punkt darf nicht kommen: '+t);});
+  var w=tWerte(r);Object.keys(soll.werte||{}).forEach(function(k){var a=soll.werte[k],b=w[k];if(a==null&&b==null)return;if(a==null||b==null||Math.abs(Number(a)-Number(b))>0.011)ab.push((WNAME[k]||k)+': erwartet '+(a==null?'–':a)+', gelesen '+(b==null?'–':b));});
+  return ab;}
+async function tLauf(t){var r=await SW.fn('pruefen',{anlage_id:t.anlage_id,monat:String(t.monat).slice(0,7),test:true});
+  if(!r||!r.ok)throw new Error((r&&r.error)||'Check fehlgeschlagen');
+  var ab=tVergleich(t.soll,r);
+  await SW.rest('check_tests?id=eq.'+t.id,{method:'PATCH',body:{ist:r,abweichungen:ab,bestanden:ab?ab.length===0:null,gelaufen_at:new Date().toISOString()}});
+  return {r:r,ab:ab};}
+async function renderTests(){
+  var T=await SW.rest('check_tests?select=id,anlage_id,monat,titel,soll,bestanden,gelaufen_at,abweichungen,anlagen(name)&order=created_at.asc');
+  var al=await SW.rest('anlagen?select=id,name,owner&owner=eq.e0d16365-d76d-493a-99ce-3abffcb5be89&order=name.asc');
+  var gr=T.filter(function(t){return t.bestanden===true;}).length,ro=T.filter(function(t){return t.bestanden===false;}).length,of=T.filter(function(t){return !t.soll;}).length;
+  app.innerHTML='<p style="margin-top:28px"><a href="#/">← Übersicht</a></p><h1>Testsammlung Abrechnungs-Check</h1><p class="sw-muted">Jeder Fall ist eine Anlage und ein Monat mit festgelegten Sollwerten. „Alle prüfen“ lässt den Check im Testmodus laufen (ändert nichts an Anlagen oder Prüfungen) und vergleicht mit dem Soll. Eine Änderung am Check geht erst live, wenn hier alles grün ist.</p>'+
+  '<section class="sw-card"><p><b>'+T.length+' Fälle</b> · '+gr+' bestanden · '+ro+' mit Abweichungen · '+of+' ohne Sollwerte</p><button class="sw-btn" id="t_alle"'+(T.some(function(t){return t.soll;})?'':' disabled')+'>Alle Fälle prüfen</button><div id="t_lauf"></div></section>'+
+  '<section class="sw-card"><table class="sw-stack"><thead><tr><th>Fall</th><th>Anlage</th><th>Monat</th><th>Soll</th><th>Letzter Lauf</th></tr></thead><tbody>'+
+  (T.length?T.map(function(t){return '<tr><td><a href="#/tests/'+t.id+'">'+E(t.titel)+'</a></td><td>'+E((t.anlagen||{}).name||'')+'</td><td>'+E(String(t.monat).slice(5,7)+'/'+String(t.monat).slice(0,4))+'</td><td>'+(t.soll?stBadge(t.soll.status,STATUS):'<span class="sw-muted">noch offen</span>')+'</td><td>'+(t.bestanden===true?'<span class="sw-badge" style="--c:#22C55E">bestanden</span>':t.bestanden===false?'<span class="sw-badge" style="--c:#F04438">'+(t.abweichungen||[]).length+' Abweichung'+((t.abweichungen||[]).length>1?'en':'')+'</span>':'<span class="sw-muted">–</span>')+(t.gelaufen_at?' <span class="sw-muted" style="font-size:13px">'+new Date(t.gelaufen_at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+'</span>':'')+'</td></tr>';}).join(''):'<tr><td colspan="5" class="sw-muted">Noch keine Fälle.</td></tr>')+
+  '</tbody></table></section>'+
+  '<section class="sw-card"><h2>Neuer Fall</h2><div class="sw-grid"><div><label for="t_an">Anlage (internes Konto)</label><select id="t_an">'+al.map(function(a){return '<option value="'+a.id+'">'+E(a.name)+'</option>';}).join('')+'</select></div><div><label for="t_mo">Monat</label><input id="t_mo" type="month" value="2026-10"></div></div><div style="margin-top:12px"><label for="t_ti">Titel (was soll der Fall zeigen?)</label><input id="t_ti" placeholder="z. B. Lauterbach I: Pauschale höher als Vertrag"></div><div id="t_err"></div><button class="sw-btn" id="t_neu" style="margin-top:12px">Fall anlegen und Check laufen lassen</button></section>';
+  $('#t_neu').onclick=async function(){var ti=$('#t_ti').value.trim(),mo=$('#t_mo').value;if(ti.length<3||!/^\d{4}-\d{2}$/.test(mo)){$('#t_err').innerHTML=msg('err','Bitte Titel und Monat angeben.');return;}this.disabled=true;
+    try{var r=await SW.rest('check_tests',{method:'POST',prefer:'return=representation',body:{anlage_id:$('#t_an').value,monat:mo+'-01',titel:ti}});location.hash='#/tests/'+r[0].id;}catch(x){$('#t_err').innerHTML=msg('err',x.message);this.disabled=false;}};
+  $('#t_alle').onclick=async function(){this.disabled=true;var L=T.filter(function(t){return t.soll;}),ok=0,fe=0;
+    for(var i=0;i<L.length;i++){$('#t_lauf').innerHTML='<p style="margin-top:12px">Prüfe '+(i+1)+' von '+L.length+': '+E(L[i].titel)+' …</p>';try{var x=await tLauf(L[i]);if(x.ab&&!x.ab.length)ok++;else fe++;}catch(e){fe++;}}
+    renderTests();};
+}
+async function renderTest(id){
+  var t=(await SW.rest('check_tests?select=*,anlagen(name,entgelt,malo)&id=eq.'+id))[0];if(!t)throw new Error('Fall nicht gefunden');
+  var mo=String(t.monat).slice(0,7);
+  var docs=await SW.rest('dokumente?select=id,art,dateiname,pfad&anlage_id=eq.'+t.anlage_id+'&monat=eq.'+t.monat+'&art=in.(gutschrift_dv,gutschrift_nb,monitoring)&order=created_at.desc');
+  var h='<p style="margin-top:28px"><a href="#/tests">← Testsammlung</a></p><h1>'+E(t.titel)+'</h1><p class="sw-muted">'+E((t.anlagen||{}).name||'')+' · '+mo.slice(5)+'/'+mo.slice(0,4)+' · Vertragsentgelt bei der Anlage: '+E((t.anlagen||{}).entgelt||'– nicht eingetragen –')+'</p>'+
+    '<section class="sw-card"><h2>Dokumente dieses Monats</h2>'+(docs.length?'<ul>'+docs.map(function(d){return '<li><a href="#" data-tdoc="'+E(d.pfad)+'">'+E(d.dateiname||'Dokument')+'</a> <span class="sw-muted">('+E(SW.ART[d.art]||d.art)+')</span></li>';}).join('')+'</ul>':'<p class="sw-muted">Keine Dokumente für diesen Monat.</p>')+'</section>'+
+    '<section class="sw-card"><h2>Check im Testmodus</h2><button class="sw-btn" id="t_run">Check jetzt laufen lassen</button> <span class="sw-muted" style="font-size:14px">beim ersten Mal je Dokument etwa 20–40 Sekunden</span><div id="t_ist" style="margin-top:12px"></div></section>'+
+    '<section class="sw-card"><h2>Notiz</h2><textarea id="t_no" rows="3" style="width:100%" placeholder="Was ist das Besondere an diesem Fall? Was fehlt dem Check noch?">'+E(t.notiz||'')+'</textarea><button class="sw-btn ghost small" id="t_nos" style="margin-top:8px">Notiz speichern</button> <button class="sw-btn ghost small" id="t_del" style="margin-top:8px">Fall löschen</button></section>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-tdoc]').forEach(function(l){l.onclick=async function(e){e.preventDefault();try{window.open(await SW.fileUrl(l.dataset.tdoc),'_blank','noopener');}catch(x){alert(x.message);}};});
+  $('#t_nos').onclick=async function(){try{await SW.rest('check_tests?id=eq.'+id,{method:'PATCH',body:{notiz:$('#t_no').value.trim()||null}});this.textContent='Gespeichert';}catch(x){alert(x.message);}};
+  $('#t_del').onclick=async function(){if(!confirm('Diesen Testfall wirklich löschen? Die Dokumente bleiben erhalten.'))return;await SW.rest('check_tests?id=eq.'+id,{method:'DELETE'});location.hash='#/tests';};
+  function zeige(r,ab){
+    var soll=t.soll,w=tWerte(r),sw=(soll&&soll.werte)||w;
+    var sp={};(soll&&soll.punkte||[]).forEach(function(s){sp[s.titel]=s.stufe;});var verb=(soll&&soll.verboten)||[];
+    var opt=function(p){var cur=soll?(verb.indexOf(p.titel)>=0?'weg':(sp[p.titel]||(p.stufe==='ok'||p.stufe==='info'?p.stufe:'weg'))):p.stufe;
+      return '<select data-pt="'+E(p.titel)+'">'+[['ok','soll: ok'],['info','soll: Info'],['gelb','soll: gelb'],['rot','soll: rot'],['weg','soll nicht kommen']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>';};
+    var gl=r.gelesen||{};
+    var posT=function(d){return d&&(d.positionen||[]).length?'<table class="sw-stack" style="font-size:14px"><thead><tr><th>Art</th><th>Bezeichnung</th><th>Menge</th><th>Preis ct</th><th>Betrag €</th><th>Richtung</th></tr></thead><tbody>'+d.positionen.map(function(p){return '<tr><td>'+E(p.art)+'</td><td>'+E(p.bezeichnung||'')+'</td><td>'+(p.menge!=null?SW.num(p.menge,2):'')+'</td><td>'+(p.preis_ct!=null?SW.num(p.preis_ct,3):'')+'</td><td>'+(p.betrag_eur!=null?SW.num(p.betrag_eur,2):'')+'</td><td>'+(p.richtung==='an_betreiber'?'an Betreiber':'vom Betreiber')+'</td></tr>';}).join('')+'</tbody></table>':'<p class="sw-muted">keine Positionen gelesen</p>';};
+    $('#t_ist').innerHTML=(ab?(ab.length?'<div class="sw-msg err">Abweichungen vom Soll:<ul style="margin:6px 0 0 18px">'+ab.map(function(x){return '<li>'+E(x)+'</li>';}).join('')+'</ul></div>':msg('ok','Bestanden: alles wie im Soll.')):'')+
+      '<p>Ergebnis: '+stBadge(r.status,STATUS)+'</p><h3>Prüfpunkte</h3><table class="sw-stack"><thead><tr><th>Ist</th><th>Punkt</th><th>Soll</th></tr></thead><tbody>'+
+      (r.punkte||[]).map(function(p){return '<tr><td>'+stBadge(p.stufe)+'</td><td><b>'+E(p.titel)+'</b><div class="sw-muted" style="font-size:14px">'+E(p.text||'')+'</div></td><td>'+opt(p)+'</td></tr>';}).join('')+'</tbody></table>'+
+      '<h3 style="margin-top:20px">Fehlt ein Prüfpunkt?</h3><p class="sw-muted" style="font-size:14px">Wenn der Check etwas melden müsste, was er heute nicht meldet: Titel und Stufe eintragen. Der Fall bleibt dann rot, bis der Check es kann.</p><div id="t_extra">'+((soll&&soll.punkte)||[]).filter(function(s){return !(r.punkte||[]).some(function(p){return p.titel===s.titel;});}).map(function(s){return '<div class="sw-grid" data-ex><input value="'+E(s.titel)+'" data-ext><select data-exs>'+['rot','gelb','info','ok'].map(function(o){return '<option'+(o===s.stufe?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>';}).join('')+'</div><button class="sw-btn ghost small" id="t_exadd">+ erwarteten Punkt hinzufügen</button>'+
+      '<h3 style="margin-top:20px">Gelesene Werte</h3><p class="sw-muted" style="font-size:14px">Links, was die KI gelesen hat. Rechts der Sollwert laut Dokument – bitte mit der PDF vergleichen und korrigieren, wo die KI falsch liest.</p><table class="sw-stack"><thead><tr><th>Wert</th><th>gelesen</th><th>Soll</th></tr></thead><tbody>'+
+      Object.keys(WNAME).map(function(k){return '<tr><td>'+WNAME[k]+'</td><td>'+(w[k]!=null?E(String(w[k])):'–')+'</td><td><input data-w="'+k+'" value="'+(sw[k]!=null?E(String(sw[k])):'')+'" style="max-width:160px" placeholder="leer = nicht vorhanden"></td></tr>';}).join('')+'</tbody></table>'+
+      '<details style="margin-top:12px"><summary>Positionen Direktvermarkter</summary>'+posT(gl.dv)+'</details><details><summary>Positionen Netzbetreiber</summary>'+posT(gl.nb)+'</details>'+
+      '<div id="t_serr"></div><button class="sw-btn" id="t_soll" style="margin-top:16px">Als Sollwert speichern</button>'+(t.bestaetigt_at?' <span class="sw-muted" style="font-size:14px">Soll zuletzt bestätigt '+new Date(t.bestaetigt_at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+'</span>':'');
+    $('#t_exadd').onclick=function(){var d=document.createElement('div');d.className='sw-grid';d.setAttribute('data-ex','');d.innerHTML='<input placeholder="z. B. Pauschale höher als im Vertrag" data-ext><select data-exs><option>rot</option><option>gelb</option><option>info</option><option>ok</option></select>';$('#t_extra').appendChild(d);};
+    $('#t_soll').onclick=async function(){
+      var pk=[],vb=[];app.querySelectorAll('[data-pt]').forEach(function(s){if(s.value==='weg')vb.push(s.dataset.pt);else pk.push({titel:s.dataset.pt,stufe:s.value});});
+      app.querySelectorAll('[data-ex]').forEach(function(d){var ti=d.querySelector('[data-ext]').value.trim();if(ti)pk.push({titel:ti,stufe:d.querySelector('[data-exs]').value});});
+      var we={};var fehler=false;app.querySelectorAll('[data-w]').forEach(function(i){var v=i.value.trim().replace(/\./g,'').replace(',','.');if(i.value.trim().indexOf(',')<0)v=i.value.trim();if(v==='')we[i.dataset.w]=null;else if(isNaN(Number(v)))fehler=true;else we[i.dataset.w]=Number(v);});
+      if(fehler){$('#t_serr').innerHTML=msg('err','Bitte bei den Werten nur Zahlen eintragen.');return;}
+      var st=pk.some(function(p){return p.stufe==='rot';})?'rot':pk.some(function(p){return p.stufe==='gelb';})?'gelb':'gruen';
+      var neu={status:st,punkte:pk,verboten:vb,werte:we};t.soll=neu;var a2=tVergleich(neu,r);
+      try{await SW.rest('check_tests?id=eq.'+id,{method:'PATCH',body:{soll:neu,bestaetigt_at:new Date().toISOString(),abweichungen:a2,bestanden:a2.length===0}});t.bestaetigt_at=new Date().toISOString();zeige(r,a2);}catch(x){$('#t_serr').innerHTML=msg('err',x.message);}};
+  }
+  if(t.ist)zeige(t.ist,t.abweichungen);
+  $('#t_run').onclick=async function(){var b=this;b.disabled=true;b.textContent='Check läuft …';try{var x=await tLauf(t);t.ist=x.r;zeige(x.r,x.ab);}catch(e){$('#t_ist').innerHTML=msg('err',e.message);}b.disabled=false;b.textContent='Check jetzt laufen lassen';};
+}
+async function route(){var h=location.hash||'#/';try{if(h.indexOf('#/a/')===0){var ps=h.slice(4).split('/');await renderOne(ps[0]);if(ps[1]==='angebot'){var t=$('#sec_ang');if(t){t.scrollIntoView();}return;}}else if(h.indexOf('#/k/')===0)await renderKunde(h.slice(4));else if(h==='#/logger')await renderLogger();else if(h==='#/import')await renderImport();else if(h==='#/tests')await renderTests();else if(h.indexOf('#/tests/')===0)await renderTest(h.slice(8));else await renderList();}catch(x){app.innerHTML=msg('err',x.message);}window.scrollTo(0,0);}
 async function start(){
   me=await SW.me();if(!me){renderLogin();return;}
   var p=(await SW.rest('profiles?select=*&id=eq.'+me.id))[0];
   ME=p||{};
   if(!p||p.rolle!=='admin'){app.innerHTML=msg('err','Dieses Konto hat keinen Zugang zur Verwaltung.')+'<p><a href="portal.html">Zum Kundenkonto</a></p>';return;}
-  nav.innerHTML='<a class="sw-btn ghost small" href="#/">Übersicht</a><a class="sw-btn ghost small" href="#/logger">Datenlogger</a><a class="sw-btn ghost small" href="#/import">Import</a><a class="sw-btn ghost small" href="index.html" target="_blank" rel="noopener">Website ↗</a><button class="sw-btn ghost small" id="out">Abmelden</button>';
+  nav.innerHTML='<a class="sw-btn ghost small" href="#/">Übersicht</a><a class="sw-btn ghost small" href="#/logger">Datenlogger</a><a class="sw-btn ghost small" href="#/import">Import</a><a class="sw-btn ghost small" href="#/tests">Testsammlung</a><a class="sw-btn ghost small" href="index.html" target="_blank" rel="noopener">Website ↗</a><button class="sw-btn ghost small" id="out">Abmelden</button>';
   document.getElementById('out').onclick=async function(){await SW.signOut();renderLogin();};
   route();
 }

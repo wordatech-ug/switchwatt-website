@@ -338,7 +338,7 @@ async function renderImport(){
     $('#im_info').innerHTML=msg('info','Dateien werden abgeglichen …');
     for(var i=0;i<fs.length;i++){var f=fs[i];var rel=String(f.webkitRelativePath||f.name).split('/').slice(1).join('/').normalize('NFC');
       var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rel));var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('').slice(0,16);
-      var m=M[h];if(!m)continue;bekannt++;if(m.erledigt_at){schon++;continue;}plan.push({f:f,m:m});}
+      var m=M[h];var km=/^([0-9a-f]{16})_/.exec(f.name);if(!m&&km)m=M[km[1]];if(!m)continue;bekannt++;if(m.erledigt_at){schon++;continue;}plan.push({f:f,m:m});}
     var per={};plan.forEach(function(p){var n=(A[p.m.anlage_id]||{}).name||'?';per[n]=(per[n]||0)+1;});
     $('#im_info').innerHTML='<p>'+fs.length+' Dateien im Ordner, davon '+bekannt+' aus der Liste ('+schon+' schon übernommen). <b>Neu zu übernehmen: '+plan.length+'</b></p>'+
       (plan.length?'<table class="sw-stack"><thead><tr><th>Anlage</th><th>Dateien</th></tr></thead><tbody>'+Object.keys(per).sort().map(function(n){return '<tr><td>'+E(n)+'</td><td>'+per[n]+'</td></tr>';}).join('')+'</tbody></table><button class="sw-btn" id="im_go" style="margin-top:12px">'+plan.length+' Dateien übernehmen</button><div id="im_lauf"></div>':'');
@@ -348,9 +348,9 @@ async function renderImport(){
     this.disabled=true;$('#im_dir').disabled=true;var ok=0,fehler=[],idx=0;
     function stand(){$('#im_lauf').innerHTML='<p style="margin-top:12px">'+ok+' von '+plan.length+' übernommen'+(fehler.length?', '+fehler.length+' Fehler':'')+' …</p><progress max="'+plan.length+'" value="'+(ok+fehler.length)+'" style="width:100%"></progress>';}
     async function eins(p){var a=A[p.m.anlage_id];if(!a)throw new Error('Anlage nicht gefunden');
-      var path=a.owner+'/'+a.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'_'+SW.safeName(p.f.name);
+      var path=a.owner+'/'+a.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'_'+SW.safeName(String(p.f.name).replace(/^[0-9a-f]{16}_/,''));
       await SW.upload(path,p.f);
-      var d=await SW.rest('dokumente',{method:'POST',prefer:'return=representation',body:{anlage_id:a.id,owner:a.owner,art:p.m.art,pfad:path,dateiname:p.f.name,monat:p.m.monat}});
+      var d=await SW.rest('dokumente',{method:'POST',prefer:'return=representation',body:{anlage_id:a.id,owner:a.owner,art:p.m.art,pfad:path,dateiname:String(p.f.name).replace(/^[0-9a-f]{16}_/,''),monat:p.m.monat}});
       await SW.rest('import_manifest?h=eq.'+p.m.h,{method:'PATCH',body:{erledigt_at:new Date().toISOString(),dokument_id:d&&d[0]&&d[0].id}});
       p.m.erledigt_at=1;}
     async function arbeiter(){while(idx<plan.length){var p=plan[idx++];try{await eins(p);ok++;}catch(x){fehler.push(p.f.webkitRelativePath+': '+x.message);}stand();}}

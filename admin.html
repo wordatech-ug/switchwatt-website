@@ -324,13 +324,47 @@ async function renderLogger(){
   $('#dl_add').onclick=async function(){var dv=$('#dl_dv').value.trim();if(dv.length<2){$('#dl_err').innerHTML=msg('err','Bitte den Namen des Direktvermarkters eingeben.');return;}this.disabled=true;try{await SW.rest('dv_logger',{method:'POST',body:{dv:dv,logger:$('#dl_lg').value,hinweis:$('#dl_hw').value.trim()||null}});renderLogger();}catch(x){$('#dl_err').innerHTML=msg('err',x.message);this.disabled=false;}};
   app.querySelectorAll('[data-dlweg]').forEach(function(b){b.onclick=async function(){if(!confirm('Eintrag wirklich entfernen?'))return;try{await SW.rest('dv_logger?id=eq.'+b.dataset.dlweg,{method:'DELETE'});renderLogger();}catch(x){alert(x.message);}};});
 }
-async function route(){var h=location.hash||'#/';try{if(h.indexOf('#/a/')===0){var ps=h.slice(4).split('/');await renderOne(ps[0]);if(ps[1]==='angebot'){var t=$('#sec_ang');if(t){t.scrollIntoView();}return;}}else if(h.indexOf('#/k/')===0)await renderKunde(h.slice(4));else if(h==='#/logger')await renderLogger();else await renderList();}catch(x){app.innerHTML=msg('err',x.message);}window.scrollTo(0,0);}
+async function renderImport(){
+  var man=await SW.rest('import_manifest?select=h,quelle,anlage_id,art,monat,erledigt_at&limit=5000');
+  var ids=Array.from(new Set(man.map(function(m){return m.anlage_id;})));
+  var al=ids.length?await SW.rest('anlagen?select=id,name,owner&id=in.('+ids.join(',')+')'):[];
+  var A={};al.forEach(function(a){A[a.id]=a;});var M={};man.forEach(function(m){M[m.h]=m;});
+  var fertig=man.filter(function(m){return m.erledigt_at;}).length;
+  app.innerHTML='<p style="margin-top:28px"><a href="#/">← Übersicht</a></p><h1>Abrechnungen übernehmen</h1><p class="sw-muted">Hinterlegt ist eine Liste, welche Datei zu welcher Anlage und welchem Monat gehört. Ordner auswählen – übernommen werden nur Dateien aus dieser Liste, alles andere bleibt unberührt. Es wird nichts im Ordner verändert und keine Prüfung und keine Mail ausgelöst. Bereits übernommene Dateien werden übersprungen, Sie können also jederzeit neu starten.</p>'+
+  '<section class="sw-card"><p><b>'+fertig+' von '+man.length+'</b> Dateien sind bereits übernommen.</p><label for="im_dir">Ordner auswählen (z. B. „02 Unterlagen für die Steuer – Sharepoint“)</label><input type="file" id="im_dir" webkitdirectory multiple><div id="im_info" style="margin-top:12px"></div><div id="im_err"></div></section>';
+  var plan=[];
+  $('#im_dir').onchange=async function(){
+    var fs=Array.from(this.files||[]);plan=[];var bekannt=0,schon=0;
+    $('#im_info').innerHTML=msg('info','Dateien werden abgeglichen …');
+    for(var i=0;i<fs.length;i++){var f=fs[i];var rel=String(f.webkitRelativePath||f.name).split('/').slice(1).join('/').normalize('NFC');
+      var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rel));var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('').slice(0,16);
+      var m=M[h];if(!m)continue;bekannt++;if(m.erledigt_at){schon++;continue;}plan.push({f:f,m:m});}
+    var per={};plan.forEach(function(p){var n=(A[p.m.anlage_id]||{}).name||'?';per[n]=(per[n]||0)+1;});
+    $('#im_info').innerHTML='<p>'+fs.length+' Dateien im Ordner, davon '+bekannt+' aus der Liste ('+schon+' schon übernommen). <b>Neu zu übernehmen: '+plan.length+'</b></p>'+
+      (plan.length?'<table class="sw-stack"><thead><tr><th>Anlage</th><th>Dateien</th></tr></thead><tbody>'+Object.keys(per).sort().map(function(n){return '<tr><td>'+E(n)+'</td><td>'+per[n]+'</td></tr>';}).join('')+'</tbody></table><button class="sw-btn" id="im_go" style="margin-top:12px">'+plan.length+' Dateien übernehmen</button><div id="im_lauf"></div>':'');
+    var go=$('#im_go');if(go)go.onclick=lauf;
+  };
+  async function lauf(){
+    this.disabled=true;$('#im_dir').disabled=true;var ok=0,fehler=[],idx=0;
+    function stand(){$('#im_lauf').innerHTML='<p style="margin-top:12px">'+ok+' von '+plan.length+' übernommen'+(fehler.length?', '+fehler.length+' Fehler':'')+' …</p><progress max="'+plan.length+'" value="'+(ok+fehler.length)+'" style="width:100%"></progress>';}
+    async function eins(p){var a=A[p.m.anlage_id];if(!a)throw new Error('Anlage nicht gefunden');
+      var path=a.owner+'/'+a.id+'/'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'_'+SW.safeName(p.f.name);
+      await SW.upload(path,p.f);
+      var d=await SW.rest('dokumente',{method:'POST',prefer:'return=representation',body:{anlage_id:a.id,owner:a.owner,art:p.m.art,pfad:path,dateiname:p.f.name,monat:p.m.monat}});
+      await SW.rest('import_manifest?h=eq.'+p.m.h,{method:'PATCH',body:{erledigt_at:new Date().toISOString(),dokument_id:d&&d[0]&&d[0].id}});
+      p.m.erledigt_at=1;}
+    async function arbeiter(){while(idx<plan.length){var p=plan[idx++];try{await eins(p);ok++;}catch(x){fehler.push(p.f.webkitRelativePath+': '+x.message);}stand();}}
+    stand();await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
+    $('#im_lauf').innerHTML+=msg(fehler.length?'err':'ok','Fertig: '+ok+' übernommen'+(fehler.length?', '+fehler.length+' Fehler – einfach den Ordner nochmal auswählen, Übernommenes wird übersprungen.':'.'))+(fehler.length?'<details><summary>Fehler anzeigen</summary><pre style="white-space:pre-wrap">'+E(fehler.join('\n'))+'</pre></details>':'');
+  }
+}
+async function route(){var h=location.hash||'#/';try{if(h.indexOf('#/a/')===0){var ps=h.slice(4).split('/');await renderOne(ps[0]);if(ps[1]==='angebot'){var t=$('#sec_ang');if(t){t.scrollIntoView();}return;}}else if(h.indexOf('#/k/')===0)await renderKunde(h.slice(4));else if(h==='#/logger')await renderLogger();else if(h==='#/import')await renderImport();else await renderList();}catch(x){app.innerHTML=msg('err',x.message);}window.scrollTo(0,0);}
 async function start(){
   me=await SW.me();if(!me){renderLogin();return;}
   var p=(await SW.rest('profiles?select=*&id=eq.'+me.id))[0];
   ME=p||{};
   if(!p||p.rolle!=='admin'){app.innerHTML=msg('err','Dieses Konto hat keinen Zugang zur Verwaltung.')+'<p><a href="portal.html">Zum Kundenkonto</a></p>';return;}
-  nav.innerHTML='<a class="sw-btn ghost small" href="#/">Übersicht</a><a class="sw-btn ghost small" href="#/logger">Datenlogger</a><a class="sw-btn ghost small" href="index.html" target="_blank" rel="noopener">Website ↗</a><button class="sw-btn ghost small" id="out">Abmelden</button>';
+  nav.innerHTML='<a class="sw-btn ghost small" href="#/">Übersicht</a><a class="sw-btn ghost small" href="#/logger">Datenlogger</a><a class="sw-btn ghost small" href="#/import">Import</a><a class="sw-btn ghost small" href="index.html" target="_blank" rel="noopener">Website ↗</a><button class="sw-btn ghost small" id="out">Abmelden</button>';
   document.getElementById('out').onclick=async function(){await SW.signOut();renderLogin();};
   route();
 }

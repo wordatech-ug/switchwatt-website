@@ -8,8 +8,9 @@
   try { verlauf = JSON.parse(sessionStorage.getItem(KEY) || '[]') || []; } catch (e) { verlauf = []; }
   function speichern() { try { sessionStorage.setItem(KEY, JSON.stringify(verlauf.slice(-20))); } catch (e) {} }
 
-  var WATTI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="%W%" height="%W%" aria-hidden="true"><circle cx="45" cy="19" r="11" fill="#FFC53D"/><g stroke="#FFC53D" stroke-width="3" stroke-linecap="round"><path d="M45 3v3M58 8l-2 2M62 19h-3M32 8l2 2"/></g><path d="M17 52h31a11 11 0 0 0 1-22 15 15 0 0 0-28.5-3.5A12.5 12.5 0 0 0 17 52z" fill="#F4F7FF" stroke="#C9D4FF" stroke-width="1.5"/><circle cx="27" cy="38" r="2.6" fill="#22304F"/><circle cx="38" cy="38" r="2.6" fill="#22304F"/><circle cx="27.8" cy="37.2" r=".8" fill="#fff"/><circle cx="38.8" cy="37.2" r=".8" fill="#fff"/><path d="M28 44q4.5 4 9 0" fill="none" stroke="#22304F" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="22.5" cy="43" rx="2.6" ry="1.6" fill="#FFB4B4" opacity=".8"/><ellipse cx="42.5" cy="43" rx="2.6" ry="1.6" fill="#FFB4B4" opacity=".8"/></svg>';
-  function watti(w) { return WATTI.replace(/%W%/g, w); }
+  var WATTI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="%W%" height="%W%" aria-hidden="true"><defs><linearGradient id="swg%N%" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C7FF"/></linearGradient><linearGradient id="sws%N%" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA6FF"/><stop offset="1" stop-color="#2F54EB"/></linearGradient></defs><path d="M17 48h29a10 10 0 0 0 .9-20A14.5 14.5 0 0 0 19.6 24.8 11.8 11.8 0 0 0 17 48z" fill="url(#swg%N%)"/><path d="M45 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="url(#sws%N%)"/><path d="M53 22l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#8FA6FF"/></svg>';
+  var wattiN = 0;
+  function watti(w) { wattiN++; return WATTI.replace(/%W%/g, w).replace(/%N%/g, String(wattiN)); }
   var css = document.createElement('style');
   css.textContent = [
     '.swc-btn{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:1px solid rgba(143,166,255,.5);background:#2F54EB;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3)}',

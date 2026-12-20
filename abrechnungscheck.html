@@ -76,6 +76,7 @@ input:focus{outline:2px solid #8FA6FF;outline-offset:1px}
 footer{border-top:1px solid rgba(255,255,255,.16);padding:28px 24px;text-align:center;font-size:13px;color:#B8B8C2}
 footer a{color:#C4C4CC}
 @media (max-width:860px){.grid,.info{grid-template-columns:1fr}.card.res{position:static}}
+@media (max-width:400px){.nav{padding:0 10px}.nav>div{gap:6px}.navr a.cta{padding:10px 10px;margin-left:2px}.brand svg{width:26px;height:26px}}
 @media (max-width:700px){.navr .hide{display:none}.nav>div{padding:8px 8px 8px 12px}.brand{font-size:18px}.navr a{padding:10px 8px;font-size:14px}.navr a.cta{padding:10px 14px}main{padding:0 14px 60px}.hero{padding:56px 0 26px}.card{padding:20px}.big{font-size:38px}.row2{grid-template-columns:1fr}}
 details[open] .sw-plus{transform:rotate(45deg)}summary{list-style:none}summary::-webkit-details-marker{display:none}
 </style>
@@ -101,6 +102,7 @@ h2.sec{font-size:clamp(26px,3.5vw,36px);margin:70px 0 0;text-align:center}
 @media (max-width:860px){.cards{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}}
 @media (max-width:520px){.cards{grid-template-columns:1fr}}
 </style>
+<style>html{overflow-x:hidden}</style>
 </head>
 <body>
 <nav class="nav"><div>
@@ -190,6 +192,6 @@ h2.sec{font-size:clamp(26px,3.5vw,36px);margin:70px 0 0;text-align:center}
 
 <footer>© 2026 SwitchWatt · ein Service der WordAtech UG (haftungsbeschränkt) · <a href="index.html">Startseite</a> · <a href="agb.html">AGB</a> · <a href="impressum.html#kontakt">Kontakt</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('sw-session')||'null');if(!s||!s.access_token)return;document.querySelectorAll('a').forEach(function(a){if(a.textContent.trim()==='Anmelden'&&/portal\.html/.test(a.getAttribute('href')||'')){a.textContent='Kundenkonto';a.setAttribute('href','portal.html#/konto');}});}catch(e){}})();</script>
-<script src="sw-chat.js?v=3" defer></script>
+<script src="sw-chat.js?v=4" defer></script>
 </body>
 </html>

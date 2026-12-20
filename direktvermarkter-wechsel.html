@@ -80,6 +80,7 @@ details[open] .sw-plus{transform:rotate(45deg)}
 #rechner .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}#rechner .card{background:#465372;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:28px}#rechner .card.res{border-color:rgba(143,166,255,.3)}#rechner h2{font-family:'Inter Display',Inter,sans-serif;font-weight:600;font-size:22px;letter-spacing:-.3px;margin:0 0 18px}#rechner label{display:block;font-size:14px;font-weight:500;color:#D4D4D8;margin:0 0 6px}#rechner .hint{font-size:13px;color:#B8B8C2;margin-top:5px}#rechner .f{margin-bottom:18px}#rechner .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}#rechner input[type=number]{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#3B4761;color:#fff;padding:0 14px;font:inherit;font-size:17px}#rechner input:focus{outline:2px solid #8FA6FF;outline-offset:1px}#rechner .unit{position:relative}#rechner .unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#B8B8C2;font-size:14px;pointer-events:none}#rechner .unit input{padding-right:70px}#rechner .seg{display:flex;gap:8px}#rechner .seg button{flex:1;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600;cursor:pointer}#rechner .seg button[aria-pressed=true]{background:#2F54EB;border-color:#8FA6FF}#rechner .big{font-family:'Inter Display',Inter,sans-serif;font-size:44px;font-weight:600;letter-spacing:-1px;line-height:1}#rechner .sub{color:#C4C4CC;font-size:15px;margin:6px 0 20px}#rechner .lamps{display:inline-flex;gap:8px;padding:8px 10px;border-radius:999px;background:#3B4761;border:1px solid rgba(255,255,255,.16);margin-bottom:12px}#rechner .lamps i{width:16px;height:16px;border-radius:50%;background:#27272A;display:block}#rechner .verdict{font-family:'Inter Display',Inter,sans-serif;font-size:21px;font-weight:600;margin:0 0 6px}#rechner .bar{height:10px;border-radius:999px;background:linear-gradient(90deg,#22C55E 0%,#22C55E 25%,#F5B70A 45%,#F04438 75%);position:relative;margin:18px 0 6px}#rechner .bar b{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.6);transform:translateX(-2px);transition:left .3s}#rechner .scale{display:flex;justify-content:space-between;font-size:12px;color:#B8B8C2}#rechner .diff{margin-top:20px;padding:16px;border-radius:14px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);font-size:15px;color:#D4D4D8}#rechner .btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:20px;border-radius:12px;background:#2F54EB;color:#fff;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 8px 32px rgba(47,84,235,.4)}#rechner .btn:hover{background:#4466F0;color:#fff}#rechner .small{font-size:12px;color:#B8B8C2;margin-top:14px}#rechner .info{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}#rechner .info h3{font-family:'Inter Display',Inter,sans-serif;font-size:18px;font-weight:600;margin:0 0 8px}#rechner .info p{color:#C4C4CC;font-size:15px;margin:0}@media (max-width:860px){#rechner .grid,#rechner .info{grid-template-columns:1fr}#rechner .card.res{position:static}}@media (max-width:700px){#rechner .card{padding:20px}#rechner .big{font-size:38px}#rechner .row2{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style>
+<style>html{overflow-x:hidden}</style>
 </head>
 <body>
 <div style="min-height: 100vh; background: #3B4761; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; overflow-x: clip; position: relative">
@@ -101,7 +102,7 @@ details[open] .sw-plus{transform:rotate(45deg)}
 </div>
 </nav>
 
-<header id="top" style="position: relative; padding: 130px 24px 220px; text-align: center">
+<header id="top" style="position: relative; overflow: hidden; padding: 130px 24px 220px; text-align: center">
 <video id="sw-hero" aria-hidden="true" muted="muted" loop="loop" playsinline="playsinline" preload="none" poster="hero-poster.jpg?v=5" data-src="hero.mp4?v=5" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video>
 <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,26,44,0.38) 0%, rgba(20,26,44,0.22) 40%, rgba(20,26,44,0.3) 70%, #3B4761 100%)"></div>
 <div aria-hidden="true" class="sw-glow" style="position: absolute; left: 50%; top: -260px; width: 1200px; height: 620px; margin-left: -600px; border-radius: 50%; background: radial-gradient(closest-side, rgba(47,84,235,0.35), rgba(47,84,235,0.08) 60%, rgba(0,0,0,0) 100%)"></div>
@@ -112,7 +113,7 @@ details[open] .sw-plus{transform:rotate(45deg)}
 <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px; border-radius: 999px; background: rgba(47,84,235,0.35); color: #C9D4FF">PILOT</span>
 <span style="font-size: 14px; color: #C4C4CC">Exklusive Pilotphase: Wir nehmen jetzt die ersten Anlagen auf</span>
 </div>
-<h1 class="sw-in sw-d1" style="margin: 0; font-family: 'Inter Display', Inter, system-ui, sans-serif; font-weight: 600; font-size: clamp(38px, 7vw, 84px); line-height: 1.02; letter-spacing: -2px">Direktvermarkter wechseln.<br>Ohne Aufwand.</h1>
+<h1 class="sw-in sw-d1" style="margin: 0; font-family: 'Inter Display', Inter, system-ui, sans-serif; font-weight: 600; font-size: clamp(32px, 5vw, 58px); line-height: 1.08; letter-spacing: -1.2px">Direktvermarkter wechseln.<br><span style="color: #C9D4FF">Ohne Aufwand.</span></h1>
 <p class="sw-in sw-d2" style="margin: 0; max-width: 620px; font-size: 19px; line-height: 1.55; color: #C4C4CC">Für PV-Dachanlagen von 100 bis 750 kWp: Wir holen echte Angebote ein, rechnen sie für Ihre Anlage durch und bereiten den Wechsel vor. Sie entscheiden und zahlen nur, wenn Sie sparen.</p>
 <div class="sw-in sw-d3" style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
 <a href="#check" style="display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 10px; background: #2F54EB; color: #FFFFFF; font-weight: 600; font-size: 16px; text-decoration: none; box-shadow: 0 0 0 1px rgba(143,166,255,0.4), 0 8px 32px rgba(47,84,235,0.45)">Angebote einholen lassen</a>
@@ -410,6 +411,6 @@ if(window.matchMedia('(max-width: 760px)').matches||window.matchMedia('(prefers-
 v.src=v.getAttribute('data-src');v.muted=true;
 var p=v.play();if(p&&p.catch)p.catch(function(){});})();
 </script>
-<script src="sw-chat.js?v=3" defer></script>
+<script src="sw-chat.js?v=4" defer></script>
 </body>
 </html>

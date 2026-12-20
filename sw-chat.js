@@ -3,7 +3,7 @@
   if (window.__swChat) return; window.__swChat = true;
   var API = 'https://fyseraoxefnwsayvqzps.supabase.co/functions/v1/chat';
   var MAIL = 'angebote@switchwatt.de';
-  var KEY = 'sw-chat-verlauf';
+  var KEY = 'sw-chat-verlauf-2';
   var verlauf = [];
   try { verlauf = JSON.parse(sessionStorage.getItem(KEY) || '[]') || []; } catch (e) { verlauf = []; }
   function speichern() { try { sessionStorage.setItem(KEY, JSON.stringify(verlauf.slice(-20))); } catch (e) {} }
@@ -49,7 +49,7 @@
 
   var box = document.createElement('section');
   box.id = 'swc-box'; box.className = 'swc-box'; box.hidden = true; box.setAttribute('aria-label', 'Lumi, der KI-Assistent von SwitchWatt');
-  box.innerHTML = '<div class="swc-kopf"><div class="swc-wer">' + lumi(40) + '<div><strong>Lumi</strong><small>Fragen zu SwitchWatt und Direktvermarktung</small></div></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
+  box.innerHTML = '<div class="swc-kopf"><div class="swc-wer">' + lumi(40) + '<div><strong>Lumi</strong><small>Fragen rund um Ihre PV-Anlage</small></div></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
     '<div class="swc-liste" aria-live="polite"></div>' +
     '<form class="swc-form"><label for="swc-in" style="position:absolute;left:-9999px">Ihre Frage</label><textarea id="swc-in" rows="1" maxlength="1000" placeholder="Ihre Frage …"></textarea><button type="submit" aria-label="Senden">Senden</button></form>' +
     '<div class="swc-fuss">Lumi ist eine KI, Antworten ohne Gewähr. <a href="datenschutz.html">Datenschutz</a></div>';
@@ -71,7 +71,7 @@
   var TIPPS = ['Wie läuft ein Wechsel ab?', 'Wie funktioniert der Abrechnungs-Check?', 'Was ist die Marktprämie?', 'Was passiert bei negativen Strompreisen?'];
   function start() {
     liste.innerHTML = '';
-    zeige('assistant', 'Hallo, ich bin Lumi! Ich beantworte allgemeine Fragen zu SwitchWatt und zur Direktvermarktung. Ihren konkreten Vertrag oder Ihre Abrechnung sieht sich gern unser Team an.');
+    zeige('assistant', 'Hallo, ich bin Lumi! Ich beantworte allgemeine Fragen rund um PV-Dachanlagen, Direktvermarktung und SwitchWatt. Ihren konkreten Vertrag oder Ihre Abrechnung sieht sich gern unser Team an.');
     if (!verlauf.length) {
       var t = document.createElement('div'); t.className = 'swc-tipps';
       TIPPS.forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { t.remove(); frage(q); }; t.appendChild(b); });

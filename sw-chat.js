@@ -1,0 +1,100 @@
+/* SwitchWatt Website-Chat: kleiner KI-Assistent für allgemeine Fragen. Ohne externe Bibliotheken. */
+(function () {
+  if (window.__swChat) return; window.__swChat = true;
+  var API = 'https://fyseraoxefnwsayvqzps.supabase.co/functions/v1/chat';
+  var MAIL = 'angebote@switchwatt.de';
+  var KEY = 'sw-chat-verlauf';
+  var verlauf = [];
+  try { verlauf = JSON.parse(sessionStorage.getItem(KEY) || '[]') || []; } catch (e) { verlauf = []; }
+  function speichern() { try { sessionStorage.setItem(KEY, JSON.stringify(verlauf.slice(-20))); } catch (e) {} }
+
+  var css = document.createElement('style');
+  css.textContent = [
+    '.swc-btn{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:1px solid rgba(143,166,255,.5);background:#2F54EB;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3)}',
+    '.swc-btn:hover{background:#3D62F5}.swc-btn svg{flex:0 0 auto}',
+    '.swc-box{position:fixed;right:20px;bottom:84px;z-index:61;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 110px);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#3B4761;border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.45);color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}',
+    '.swc-box[hidden]{display:none!important}',
+    '.swc-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px;background:#2D3750;border-bottom:1px solid rgba(255,255,255,.14)}',
+    '.swc-kopf strong{display:block;font-size:16px}.swc-kopf small{display:block;color:#C4C4CC;font-size:12.5px;line-height:1.4;margin-top:2px}',
+    '.swc-zu{flex:0 0 auto;width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}',
+    '.swc-liste{flex:1 1 auto;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}',
+    '.swc-m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}',
+    '.swc-m.u{align-self:flex-end;background:#2F54EB;border-bottom-right-radius:4px}',
+    '.swc-m.a{align-self:flex-start;background:#4A5776;border:1px solid rgba(255,255,255,.12);border-bottom-left-radius:4px}',
+    '.swc-m a{color:#C9D4FF}',
+    '.swc-tipps{display:flex;flex-wrap:wrap;gap:8px}.swc-tipps button{border:1px solid rgba(143,166,255,.45);background:rgba(47,84,235,.18);color:#E4E8FF;border-radius:999px;padding:7px 12px;font:500 13.5px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}',
+    '.swc-form{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.14);background:#2D3750}',
+    '.swc-form textarea{flex:1 1 auto;resize:none;min-height:44px;max-height:120px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#465372;color:#fff;font:15px/1.4 Inter,system-ui,sans-serif}',
+    '.swc-form textarea::placeholder{color:#B8B8C2}',
+    '.swc-form button{flex:0 0 auto;min-width:44px;border:0;border-radius:12px;background:#2F54EB;color:#fff;font:600 15px Inter,system-ui,sans-serif;padding:0 14px;cursor:pointer}',
+    '.swc-form button:disabled{opacity:.5;cursor:default}',
+    '.swc-punkte span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#C4C4CC;animation:swcP 1s infinite}.swc-punkte span:nth-child(2){animation-delay:.15s}.swc-punkte span:nth-child(3){animation-delay:.3s}',
+    '@keyframes swcP{0%,80%,100%{opacity:.3}40%{opacity:1}}',
+    '@media (max-width:520px){.swc-box{right:12px;left:12px;width:auto;bottom:78px;height:calc(100vh - 100px)}.swc-btn{right:12px;bottom:12px}.swc-btn .t{display:none}.swc-btn{padding:0 15px}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'swc-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'swc-box');
+  btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg><span class="t">Fragen?</span>';
+  btn.setAttribute('aria-label', 'Chat mit dem KI-Assistenten öffnen');
+
+  var box = document.createElement('section');
+  box.id = 'swc-box'; box.className = 'swc-box'; box.hidden = true; box.setAttribute('aria-label', 'KI-Assistent von SwitchWatt');
+  box.innerHTML = '<div class="swc-kopf"><div><strong>KI-Assistent von SwitchWatt</strong><small>Antworten erstellt eine KI, sie können Fehler enthalten. Bitte keine persönlichen Daten eingeben. Persönlich und verbindlich: <a href="mailto:' + MAIL + '" style="color:#C9D4FF">' + MAIL + '</a></small></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
+    '<div class="swc-liste" aria-live="polite"></div>' +
+    '<form class="swc-form"><label for="swc-in" style="position:absolute;left:-9999px">Ihre Frage</label><textarea id="swc-in" rows="1" maxlength="1000" placeholder="Ihre Frage …"></textarea><button type="submit" aria-label="Senden">Senden</button></form>';
+  document.body.appendChild(btn); document.body.appendChild(box);
+  var liste = box.querySelector('.swc-liste'), form = box.querySelector('form'), feld = box.querySelector('textarea'), senden = form.querySelector('button');
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function format(t) {
+    var h = esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>');
+    h = h.replace(/(^|[\s(])((?:https?:\/\/)?www\.switchwatt\.de[^\s)<]*)/g, function (m, a, u) { return a + '<a href="' + (/^http/.test(u) ? u : 'https://' + u) + '">' + u + '</a>'; });
+    return h;
+  }
+  function zeige(rolle, text) {
+    var d = document.createElement('div'); d.className = 'swc-m ' + (rolle === 'user' ? 'u' : 'a');
+    if (rolle === 'user') d.textContent = text; else d.innerHTML = format(text);
+    liste.appendChild(d); liste.scrollTop = liste.scrollHeight; return d;
+  }
+  var TIPPS = ['Was kostet der Wechsel?', 'Wie funktioniert der Abrechnungs-Check?', 'Was ist die Marktprämie?', 'Was passiert bei negativen Strompreisen?'];
+  function start() {
+    liste.innerHTML = '';
+    zeige('assistant', 'Guten Tag! Ich beantworte allgemeine Fragen zu SwitchWatt und zur Direktvermarktung. Ihren konkreten Vertrag oder Ihre Abrechnung sieht sich gern unser Team an.');
+    if (!verlauf.length) {
+      var t = document.createElement('div'); t.className = 'swc-tipps';
+      TIPPS.forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { t.remove(); frage(q); }; t.appendChild(b); });
+      liste.appendChild(t);
+    }
+    verlauf.forEach(function (m) { zeige(m.role, m.content); });
+  }
+  var laeuft = false;
+  function frage(text) {
+    text = String(text || '').trim(); if (!text || laeuft) return;
+    var tp = liste.querySelector('.swc-tipps'); if (tp) tp.remove();
+    verlauf.push({ role: 'user', content: text.slice(0, 1000) }); speichern(); zeige('user', text);
+    var warte = zeige('assistant', ''); warte.innerHTML = '<span class="swc-punkte" aria-label="Antwort wird geschrieben"><span></span><span></span><span></span></span>';
+    laeuft = true; senden.disabled = true;
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: verlauf.slice(-12) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var a = (d && d.antwort) || 'Das hat gerade nicht geklappt. Schreiben Sie uns gern an ' + MAIL + '.';
+        warte.innerHTML = format(a);
+        if (d && d.ok && !d.pause) { verlauf.push({ role: 'assistant', content: a }); speichern(); } else verlauf.pop();
+      })
+      .catch(function () { warte.innerHTML = format('Das hat gerade nicht geklappt. Schreiben Sie uns gern an ' + MAIL + '.'); verlauf.pop(); speichern(); })
+      .then(function () { laeuft = false; senden.disabled = false; liste.scrollTop = liste.scrollHeight; feld.focus(); });
+  }
+  function auf(offen) {
+    box.hidden = !offen; btn.setAttribute('aria-expanded', offen ? 'true' : 'false');
+    if (offen) { if (!liste.childNodes.length) start(); setTimeout(function () { feld.focus(); }, 50); }
+  }
+  btn.onclick = function () { auf(box.hidden); };
+  box.querySelector('.swc-zu').onclick = function () { auf(false); btn.focus(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { auf(false); btn.focus(); } });
+  form.onsubmit = function (e) { e.preventDefault(); var t = feld.value; feld.value = ''; feld.style.height = ''; frage(t); };
+  feld.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.onsubmit(e); } });
+  feld.addEventListener('input', function () { feld.style.height = 'auto'; feld.style.height = Math.min(120, feld.scrollHeight) + 'px'; });
+})();

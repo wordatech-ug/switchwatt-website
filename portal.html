@@ -539,7 +539,7 @@ function checkSection(a,checks,allDocs,cf,abo){
       '<h3 style="margin:18px 0 6px">Abrechnungen des Monats</h3>'+
       '<label class="sw-drop sw-drop-ck" for="ck_files"><strong>Abrechnungen hierher ziehen oder auswählen</strong><span class="sw-muted">Eine vom Direktvermarkter, eine vom Netzbetreiber. Sie heißen oft „Gutschrift“. Gern beide auf einmal, PDF oder Foto.</span></label>'+
       '<input id="ck_files" type="file" multiple hidden accept="application/pdf,image/jpeg,image/png"><ul class="sw-chips" id="ck_list"></ul>'+
-      '<h3 style="margin:18px 0 6px">Monitoring-Export <span class="sw-muted" style="font-weight:400;font-size:14px">(empfohlen)</span></h3><input id="ck_mon" type="file" accept="application/pdf,image/jpeg,image/png,.csv,.txt,.xlsx,.xls,text/csv"><div class="sw-hint">Die Monatswerte aus Ihrem Monitoring (SMA, Solar-Log, meteocontrol, Fronius o. ä.). Dann vergleichen wir, was erzeugt und was abgerechnet wurde.</div>'+
+      '<h3 style="margin:18px 0 6px">Monitoring-Export <span class="sw-muted" style="font-weight:400;font-size:14px">('+(a.vcom_system_key?'kommt automatisch':'empfohlen')+')</span></h3><input id="ck_mon" type="file" accept="application/pdf,image/jpeg,image/png,.csv,.txt,.xlsx,.xls,text/csv"><div class="sw-hint">'+(a.vcom_system_key?'Ihre Anlage ist mit meteocontrol verbunden. Den Ertrag holen wir beim Prüfen automatisch. Laden Sie hier nur etwas hoch, wenn Sie andere Werte verwenden möchten.':'Die Monatswerte aus Ihrem Monitoring (SMA, Solar-Log, meteocontrol, Fronius o. ä.). Dann vergleichen wir, was erzeugt und was abgerechnet wurde.')+'</div>'+
       '<div id="ck_err"></div><div class="sw-row" style="margin-top:16px;align-items:center;gap:12px"><button class="sw-btn" id="ck_go">Prüfen</button><label for="ck_m" class="sw-muted" style="font-size:14px;margin:0">Monat</label><select id="ck_m" class="sw-sel-sm">'+monatsListe()+'</select></div>';
   }
   window._ckChecks=checks;window._ckAnlage=a;
@@ -565,9 +565,12 @@ async function uploadCheck(a,file,art,monat){
   await SW.upload(path,file);
   await SW.rest('dokumente',{method:'POST',body:{anlage_id:a.id,owner:a.owner,art:art,pfad:path,dateiname:file.name,monat:monat+'-01'}});
 }
-async function runCheck(a,id,monat,btn,auto){
+async function vcomHolen(a,m){if(!a.vcom_system_key||!/^\d{4}-\d{2}$/.test(String(m||'')))return false;try{var r=await SW.fn('vcom',{aktion:'abholen',anlage_id:a.id,monat:m});return !!(r&&r.ok&&r.werte&&!r.schon);}catch(e){return false;}}
+async function runCheck(a,id,monat,btn,auto,eigenerExport){
+  if(a.vcom_system_key&&!eigenerExport&&!auto){busy(btn,true,'Hole Ertrag aus meteocontrol …');await vcomHolen(a,monat);}
   busy(btn,true,'Wir prüfen … (bis zu einer Minute)');
   var r=await SW.fn('pruefen',{anlage_id:a.id,monat:monat,auto:!!auto});
+  if(auto&&a.vcom_system_key&&!eigenerExport&&r&&r.ok&&r.monat&&await vcomHolen(a,r.monat))r=await SW.fn('pruefen',{anlage_id:a.id,monat:r.monat,auto:false});
   if(r&&r.ok&&r.monat)monat=r.monat;window._ckOpen=monat;
   if(r&&r.warteschlange){busy(btn,false);$('#ck_err').innerHTML=msg('ok',r.error);return;}
   if(!r||!r.ok){busy(btn,false);$('#ck_err').innerHTML=msg('err',(r&&r.error)||'Die Prüfung hat nicht geklappt. Bitte später noch einmal.');return;}
@@ -605,7 +608,7 @@ function mountCheck(a,id){
     if(!dv.length&&!nb.length&&!mo.length){$('#ck_err').innerHTML=msg('err','Bitte mindestens eine Abrechnung auswählen, am besten beide.');return;}
     if(dv.length+nb.length+mo.length>6){$('#ck_err').innerHTML=msg('err','Bitte höchstens sechs Dateien auf einmal.');return;}
     busy(b,true,'Wird hochgeladen …');
-    try{for(var i=0;i<dv.length;i++)await uploadCheck(a,dv[i],'gutschrift_dv',m);for(var k=0;k<nb.length;k++)await uploadCheck(a,nb[k],'gutschrift_nb',m);for(var q=0;q<mo.length;q++)await uploadCheck(a,mo[q],'monitoring',m);await runCheck(a,id,m,b,auto);}
+    try{for(var i=0;i<dv.length;i++)await uploadCheck(a,dv[i],'gutschrift_dv',m);for(var k=0;k<nb.length;k++)await uploadCheck(a,nb[k],'gutschrift_nb',m);for(var q=0;q<mo.length;q++)await uploadCheck(a,mo[q],'monitoring',m);await runCheck(a,id,m,b,auto,mo.length>0);}
     catch(x){$('#ck_err').innerHTML=msg('err',x.message);busy(b,false);}};
   app.querySelectorAll('[data-recheck]').forEach(function(l){l.onclick=async function(e){e.preventDefault();try{await runCheck(a,id,l.dataset.recheck,go);}catch(x){alertBox(x.message);}};});
 }
@@ -712,6 +715,7 @@ async function renderKonto(){
     '<div style="max-width:460px"><label for="k_stbmail">E-Mail-Adresse für Belege</label><input id="k_stbmail" type="email" placeholder="z. B. belege@kanzlei.de" value="'+E(p.stb_email||'')+'"><div class="sw-hint">Viele Kanzleien haben eine eigene Adresse für Belege, zum Beispiel für DATEV Unternehmen online. Fragen Sie im Zweifel kurz nach.</div>'+
     '<label class="sw-opt" style="margin-top:12px"><input type="checkbox" id="k_stbaktiv"'+(p.stb_aktiv?' checked':'')+'><span>Abrechnungen ab jetzt automatisch weiterleiten</span></label></div>'+
     '<div id="k_stbmsg"></div><div class="sw-row" style="margin-top:14px"><button class="sw-btn ghost" id="k_stbsave">Speichern</button></div><div id="k_stblog" style="margin-top:14px"></div></section>';
+  h+='<section class="sw-card" id="k_vcom"><h2>meteocontrol verbinden</h2><div id="k_vcombox"><p class="sw-muted" style="margin:0">Wird geladen …</p></div></section>';
   var nm=function(id){var a=an.filter(function(x){return x.id===id;})[0];return a?a.name:'Anlage';};
   h+='<section class="sw-card"><h2>Abos und Rechnungen</h2>';
   if(abos.length||pilot.length)h+='<table class="sw-stack"><thead><tr><th>Anlage</th><th>Abo</th><th>Preis</th><th>Status</th><th>Nächste Abrechnung</th><th></th></tr></thead><tbody>'+abos.map(function(a){var pp=CK_PREIS[a.klasse||'s']||CK_PREIS.s,bet=(a.intervall==='year'?pp[1]:pp[0])*(a.rabatt?0.9:1);return '<tr><td data-l="Anlage"><a href="#/check/'+a.anlage_id+'">'+E(nm(a.anlage_id))+'</a></td><td data-l="Abo">Abrechnungs-Check, '+(a.intervall==='year'?'jährlich':'monatlich')+'</td><td data-l="Preis">'+SW.num(bet,2)+' € '+(a.intervall==='year'?'im Jahr':'im Monat')+'<br><span class="sw-muted" style="font-size:13px">zzgl. 19 % USt'+(a.rabatt?', inkl. Mengenrabatt':'')+'</span></td><td data-l="Status">'+E(a.kuendigung_zum?'gekündigt zum '+SW.date(a.kuendigung_zum):(ABO_ST[a.status]||a.status||''))+'</td><td data-l="Nächste Abrechnung">'+(a.laeuft_bis&&!a.kuendigung_zum&&['active','trialing','past_due'].indexOf(a.status)>=0?SW.date(a.laeuft_bis):'–')+'</td><td data-l="">'+(['active','trialing','past_due'].indexOf(a.status)>=0?(a.kuendigung_zum?'<button class="sw-btn ghost small" data-fort="'+a.anlage_id+'">Kündigung zurücknehmen</button>':'<button class="sw-btn ghost small" data-kuend="'+a.anlage_id+'">Kündigen</button>'):'')+'</td></tr>';}).join('')+pilot.map(function(a){return '<tr><td data-l="Anlage"><a href="#/check/'+a.id+'">'+E(a.name)+'</a></td><td data-l="Abo">Abrechnungs-Check</td><td data-l="Preis">kostenlos</td><td data-l="Status">Pilotphase</td><td data-l="Nächste Abrechnung">–</td><td></td></tr>';}).join('')+'</tbody></table>'+
@@ -739,6 +743,13 @@ async function renderKonto(){
     busy(b,true);try{await SW.rest('profiles?id=eq.'+me.id,{method:'PATCH',body:{stb_email:m||null,stb_aktiv:on}});if(profile){profile.stb_email=m||null;profile.stb_aktiv=on;}
       $('#k_stbmsg').innerHTML=msg('ok',on?'Gespeichert. Ab jetzt geht jede neue Abrechnung, die Sie hochladen, an '+E(m)+'. Bereits hochgeladene Abrechnungen schicken wir nicht nachträglich.':'Gespeichert. Die Weiterleitung ist ausgeschaltet.');}
     catch(x){$('#k_stbmsg').innerHTML=msg('err',x.message);}busy(b,false);};
+  var vcZeig=function(z){var t;
+    if(!z)t='<p class="sw-muted" style="margin:0 0 12px">Nutzen Sie das meteocontrol-Portal (VCOM)? Dann holen wir den Ertrag Ihrer Anlagen jeden Monat selbst ab und Sie müssen keinen Export mehr hochladen.</p><ol style="margin:0 0 12px;padding-left:20px"><li>In VCOM in der Benutzerverwaltung einen neuen Benutzer anlegen, mit der E-Mail-Adresse <strong>angebote@switchwatt.de</strong>.</li><li>Nur <strong>Leserechte</strong> vergeben und nur die Anlagen freigeben, die Sie bei SwitchWatt angelegt haben.</li><li>Hier auf „Ich habe SwitchWatt eingeladen“ klicken. Wir richten den Rest ein.</li></ol><p class="sw-muted" style="font-size:14px;margin:0 0 12px">Ihr eigenes Passwort geben Sie nie weiter. Den Zugang können Sie in VCOM jederzeit wieder löschen.</p><button class="sw-btn ghost" id="k_vcomgo">Ich habe SwitchWatt eingeladen</button>';
+    else if(z.status==='aktiv')t=msg('ok','Verbunden. Den Ertrag Ihrer Anlagen holen wir beim Prüfen automatisch aus meteocontrol.');
+    else if(z.status==='fehler')t=msg('err','Die Verbindung zu meteocontrol ist gestört. Wir kümmern uns darum und melden uns.');
+    else t=msg('ok','Danke! Wir nehmen die Einladung an, richten den Zugang ein und melden uns, sobald alles läuft.');
+    $('#k_vcombox').innerHTML=t;var g=$('#k_vcomgo');if(g)g.onclick=async function(){busy(g,true);try{var r=await SW.fn('vcom',{aktion:'eingeladen'});if(!r||!r.ok)throw new Error((r&&r.error)||'Nicht möglich.');vcZeig({status:'eingeladen'});}catch(x){$('#k_vcombox').insertAdjacentHTML('beforeend',msg('err',x.message));busy(g,false);}};};
+  SW.rest('vcom_zugaenge?select=status&owner=eq.'+me.id).then(function(l){vcZeig(l&&l[0]);}).catch(function(){vcZeig(null);});
   SW.rest('stb_weiterleitungen?select=an,gesendet_at,fehler,created_at,dokumente(dateiname)&order=created_at.desc&limit=5').then(function(l){if(!l||!l.length)return;
     $('#k_stblog').innerHTML='<p class="sw-muted" style="font-size:14px;margin:0 0 6px">Zuletzt weitergeleitet:</p>'+l.map(function(w){return '<div style="font-size:14px">'+SW.date(w.created_at)+' · '+E(w.dokumente?w.dokumente.dateiname:'Beleg')+' → '+E(w.an||'')+(w.fehler?' <span class="sw-muted">(nicht zugestellt, wir kümmern uns)</span>':'')+'</div>';}).join('');}).catch(function(){});
   app.querySelectorAll('[data-kuend],[data-fort]').forEach(function(b){b.onclick=async function(){var aid=b.dataset.kuend||b.dataset.fort,k=!!b.dataset.kuend;

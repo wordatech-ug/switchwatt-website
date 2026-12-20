@@ -12,7 +12,7 @@
   css.textContent = [
     '.swc-btn{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:1px solid rgba(143,166,255,.5);background:#2F54EB;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3)}',
     '.swc-btn:hover{background:#3D62F5}.swc-btn svg{flex:0 0 auto}',
-    '.swc-box{position:fixed;right:20px;bottom:84px;z-index:61;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 110px);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#3B4761;border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.45);color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}',
+    '.swc-box{position:fixed;right:20px;bottom:84px;z-index:61;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 110px);max-height:calc(100dvh - 110px);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:#3B4761;border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 60px rgba(0,0,0,.45);color:#fff;font:15px/1.5 Inter,system-ui,sans-serif}',
     '.swc-box[hidden]{display:none!important}',
     '.swc-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px;background:#2D3750;border-bottom:1px solid rgba(255,255,255,.14)}',
     '.swc-kopf strong{display:block;font-size:16px}.swc-kopf small{display:block;color:#C4C4CC;font-size:12.5px;line-height:1.4;margin-top:2px}',
@@ -24,7 +24,7 @@
     '.swc-m a{color:#C9D4FF}',
     '.swc-tipps{display:flex;flex-wrap:wrap;gap:8px}.swc-tipps button{border:1px solid rgba(143,166,255,.45);background:rgba(47,84,235,.18);color:#E4E8FF;border-radius:999px;padding:7px 12px;font:500 13.5px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}',
     '.swc-fuss{padding:0 12px 9px;background:#2D3750;color:#9AA3B8;font-size:11.5px;text-align:center}.swc-fuss a{color:#9AA3B8}',
-    '.swc-liste{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}.swc-liste::-webkit-scrollbar{width:8px}.swc-liste::-webkit-scrollbar-track{background:transparent}.swc-liste::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:8px}',
+    '.swc-liste{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}.swc-liste::-webkit-scrollbar{width:8px}.swc-liste::-webkit-scrollbar-track{background:transparent}.swc-liste::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:8px}',
     '.swc-form{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.14);background:#2D3750}',
     '.swc-form textarea{flex:1 1 auto;resize:none;min-height:44px;max-height:120px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#465372;color:#fff;font:15px/1.4 Inter,system-ui,sans-serif}',
     '.swc-form textarea::placeholder{color:#B8B8C2}',
@@ -32,7 +32,7 @@
     '.swc-form button:disabled{opacity:.5;cursor:default}',
     '.swc-punkte span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#C4C4CC;animation:swcP 1s infinite}.swc-punkte span:nth-child(2){animation-delay:.15s}.swc-punkte span:nth-child(3){animation-delay:.3s}',
     '@keyframes swcP{0%,80%,100%{opacity:.3}40%{opacity:1}}',
-    '@media (max-width:520px){.swc-box{right:12px;left:12px;width:auto;bottom:78px;height:calc(100vh - 100px)}.swc-btn{right:12px;bottom:12px}.swc-btn .t{display:none}.swc-btn{padding:0 15px}}'
+    '@media (max-width:520px){.swc-box{right:10px;left:10px;width:auto;top:calc(10px + env(safe-area-inset-top));bottom:calc(74px + env(safe-area-inset-bottom));height:auto;max-height:none}.swc-btn{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.swc-btn .t{display:none}.swc-btn{padding:0 15px}.swc-form textarea{font-size:16px}.swc-m{max-width:92%}}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -94,6 +94,8 @@
   }
   function auf(offen) {
     box.hidden = !offen; btn.setAttribute('aria-expanded', offen ? 'true' : 'false');
+    // Handy: Seite dahinter nicht mitscrollen lassen
+    try { document.documentElement.style.overflow = offen && window.innerWidth <= 520 ? 'hidden' : ''; } catch (e) {}
     btn.innerHTML = offen ? ICON_ZU : ICON_AUF; btn.setAttribute('aria-label', offen ? 'Chat schließen' : 'Chat mit dem KI-Assistenten öffnen');
     if (offen) { if (!liste.childNodes.length) start(); setTimeout(function () { feld.focus(); }, 50); }
   }

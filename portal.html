@@ -166,8 +166,8 @@ async function renderHome(){
 
 /* ---------- Anlage anlegen / bearbeiten ---------- */
 var FIELDS=[
- ['name','Name der Anlage','text','z. B. Kahl am Main',true],
- ['betreiber','Betreiber (Firma wie im Vertrag)','text','z. B. Solar K & H eGbR'],
+ ['name','Name der Anlage','text','z. B. Hallendach Nord',true],
+ ['betreiber','Betreiber (Firma wie im Vertrag)','text','z. B. Sonnendach Muster GmbH'],
  ['betreiber_anschrift','Anschrift des Betreibers','text','Straße, PLZ Ort'],
  ['standort','Standort der Anlage','text','Straße, PLZ Ort'],
  ['kwp','Leistung in kWp','number',''],
@@ -234,8 +234,11 @@ function same(k,a,b){if(a==null||a===''||b==null||b==='')return null;
   if(k==='kwp')return Math.abs(Number(a)-Number(b))<=Math.max(0.5,Number(b)*0.01);
   if(k==='standort'){var pa=(String(a).match(/\b\d{5}\b/)||[])[0],pb=(String(b).match(/\b\d{5}\b/)||[])[0];if(pa&&pb&&pa!==pb)return false;var sa=norm(String(a).split(',')[0]).replace(/\d+[a-z]?$/,''),sb=norm(String(b).split(',')[0]).replace(/\d+[a-z]?$/,'');return !sa||!sb||sa.indexOf(sb)>=0||sb.indexOf(sa)>=0;}
   var x=norm(a),y=norm(b);return x===y||x.indexOf(y)>=0||y.indexOf(x)>=0;}
+// Mehrere Register-Einheiten, die zusammen eine Anlage bilden (z. B. mehrere Dächer)
+function regKombi(reg,summe){var ein=reg.map(function(u){return u.einspeisung;}).filter(Boolean),ibn=reg.map(function(u){return u.inbetriebnahme;}).filter(Boolean).sort();
+  return {name:reg.length+' Einheiten',kwp:summe||reg.reduce(function(s,u){return s+(Number(u.kwp)||0);},0),standort:reg[0].standort,betreiber:reg[0].betreiber,netzbetreiber:reg[0].netzbetreiber,inbetriebnahme:ibn[0]||null,einspeisung:ein.length&&ein.every(function(x){return x===ein[0];})?ein[0]:null,mastr:null};}
 function mountReview(a,box){
-  var aus=a.auslesung&&a.auslesung.felder||{},reg=a.register&&a.register.einheiten||[],pick=a._pick!=null?reg[a._pick]:(reg.length===1?reg[0]:null);
+  var aus=a.auslesung&&a.auslesung.felder||{},reg=a.register&&a.register.einheiten||[],grp=!!(a.register&&a.register.gruppe&&reg.length>1),pick=grp?regKombi(reg,a.register.summe_kwp):a._pick!=null?reg[a._pick]:(reg.length===1?reg[0]:null);
   var vals={};FIELDS.forEach(function(f){var k=f[0];vals[k]=a[k];if((vals[k]==null||vals[k]==='')&&aus[k]&&aus[k].wert!=null)vals[k]=aus[k].wert;});
   if(vals.name==='Neue Anlage'||!vals.name||vals.name===a._autoName){vals.name=((String(vals.standort||'').match(/\d{5}\s+([^,]+)/)||[])[1]||'').trim()||(pick&&pick.name)||'';a._autoName=vals.name;}
   var badges={};
@@ -250,9 +253,10 @@ function mountReview(a,box){
   if((!vals.betreiber||/nat(ü|ue)rliche person|^ABR\d/i.test(String(vals.betreiber)))&&profile&&(profile.firma||profile.name)){vals.betreiber=profile.firma||profile.name;badges.betreiber='<span class="sw-src sw-warn">aus Ihrem Kundenkonto, bitte prüfen</span>';}
   var intro=a.auslesung?'Wir haben Ihr Dokument ausgelesen'+(pick?' und mit dem Marktstammdatenregister abgeglichen':'')+'. Bitte prüfen Sie alles kurz, gelb markierte Felder genau.':'Bitte ergänzen Sie die Daten Ihrer Anlage. Mit MaStR-Nummer oder PLZ und Leistung gleichen wir sie mit dem Marktstammdatenregister ab.';
   var h='<h2>Bitte prüfen Sie die Daten</h2><p class="sw-muted">'+intro+'</p>';
-  if(reg.length>1&&a._pick==null){h+='<div class="sw-msg info">Im Register gibt es mehrere Anlagen in dieser Gegend. Welche ist Ihre?</div>'+reg.map(function(u,i){return '<button type="button" class="sw-pick" data-i="'+i+'"><strong>'+E(u.name||u.mastr)+'</strong><span>'+SW.num(u.kwp,2)+' kWp · '+E(u.standort)+' · '+E(u.betreiber||'')+'</span></button>';}).join('')+'<button type="button" class="sw-pick" data-i="-1"><strong>Keine davon</strong></button>';}
+  if(reg.length>1&&a._pick==null&&!grp){h+='<div class="sw-msg info">Im Register gibt es mehrere Anlagen in dieser Gegend. Welche ist Ihre?</div>'+reg.map(function(u,i){return '<button type="button" class="sw-pick" data-i="'+i+'"><strong>'+E(u.name||u.mastr)+'</strong><span>'+SW.num(u.kwp,2)+' kWp · '+E(u.standort)+' · '+E(u.betreiber||'')+'</span></button>';}).join('')+'<button type="button" class="sw-pick" data-i="-1"><strong>Keine davon</strong></button>';}
   if(a.auslesung&&a.register&&!reg.length&&vals.mastr)h+='<div class="sw-msg info" style="font-size:14px">Die MaStR-Nummer '+E(vals.mastr)+' haben wir im Marktstammdatenregister nicht gefunden. Bitte prüfen Sie sie, oder klicken Sie unten auf „Im Register nachsehen“, dann suchen wir über PLZ und Leistung.</div>';
-  if(pick)h+='<div class="sw-msg ok" style="font-size:14px">Im Marktstammdatenregister gefunden: '+E(pick.name||'')+', '+SW.num(pick.kwp,2)+' kWp, in Betrieb seit '+SW.date(pick.inbetriebnahme)+', '+E(pick.einspeisung||'')+'.</div>';
+  if(grp)h+='<div class="sw-msg ok" style="font-size:14px">Im Marktstammdatenregister gefunden: Ihre Anlage ist dort in '+reg.length+' Einheiten eingetragen, zusammen '+SW.num(pick.kwp,2)+' kWp.<br>'+reg.map(function(u){return E((u.name||u.mastr)+' · '+SW.num(u.kwp,2)+' kWp · in Betrieb seit '+SW.date(u.inbetriebnahme)+(u.einspeisung?' · '+u.einspeisung:''));}).join('<br>')+'</div>';
+  else if(pick)h+='<div class="sw-msg ok" style="font-size:14px">Im Marktstammdatenregister gefunden: '+E(pick.name||'')+', '+SW.num(pick.kwp,2)+' kWp, in Betrieb seit '+SW.date(pick.inbetriebnahme)+', '+E(pick.einspeisung||'')+'.</div>';
   h+='<form id="rf" novalidate>'+formFields(vals,badges)+'<div id="rerr"></div><div class="sw-row" style="margin-top:14px"><button class="sw-btn" type="submit">Daten bestätigen</button><button class="sw-btn ghost" type="button" id="regchk">Im Register nachsehen</button></div></form>';
   box.innerHTML=h;
   box.querySelectorAll('.sw-take').forEach(function(b){b.onclick=function(){$('#f_'+b.dataset.k).value=b.dataset.v;b.parentNode.className='sw-src ok';b.parentNode.textContent='aus dem Register übernommen';};});
@@ -264,6 +268,7 @@ function mountReview(a,box){
     busy(btn,false);
     if(!r.ok){$('#rerr').innerHTML=msg('err',r.error||'Das Register ist gerade nicht erreichbar. Sie können trotzdem bestätigen.');return;}
     if(!r.treffer){$('#rerr').innerHTML=msg('info','Keine passende Anlage im Register gefunden. Prüfen Sie MaStR-Nummer, PLZ und Leistung, oder bestätigen Sie einfach.');return;}
+    if(r.gruppe){a.register={suche:'gruppe',gruppe:true,summe_kwp:r.summe_kwp,einheiten:r.einheiten};a._noAuto=true;a._pick=null;mountReview(a,box);return;}
     var str=norm(String(o.standort||'').split(',')[0]).replace(/\d+[a-z]?$/,'');
     r.einheiten.sort(function(x,y){var sx=str&&norm(x.standort).indexOf(str)>=0?0:1,sy=str&&norm(y.standort).indexOf(str)>=0?0:1;return sx-sy||Math.abs(x.kwp-o.kwp)-Math.abs(y.kwp-o.kwp);});
     r.einheiten=r.einheiten.slice(0,5);
@@ -711,7 +716,7 @@ async function renderKonto(){
   var r=await Promise.all([SW.rest('profiles?select=*&id=eq.'+me.id),SW.rest('abos?select=*').catch(function(){return [];}),SW.rest('anlagen?select=id,name,kwp,check_frei(frei_at)&order=created_at.asc')]);
   var p=r[0][0]||{},abos=r[1]||[],an=r[2]||[];
   var pilot=an.filter(function(a){var cf=SW.arr(a.check_frei)[0];return cf&&cf.frei_at&&!abos.some(function(x){return x.anlage_id===a.id&&['active','trialing','past_due'].indexOf(x.status)>=0;});});
-  var F=[['k_name','Vor- und Nachname','name',''],['k_firma','Firma (steht auf der Rechnung)','firma','z. B. Solar K & H eGbR'],['k_tel','Telefon','telefon',''],['k_strasse','Straße und Hausnummer','strasse',''],['k_plz','PLZ','plz',''],['k_ort','Ort','ort',''],['k_ust','USt-IdNr. (freiwillig)','ust_id','DE123456789'],['k_rmail','E-Mail für Rechnungen','rechnung_email','leer = an Ihre Login-Adresse']];
+  var F=[['k_name','Vor- und Nachname','name',''],['k_firma','Firma (steht auf der Rechnung)','firma','z. B. Sonnendach Muster GmbH'],['k_tel','Telefon','telefon',''],['k_strasse','Straße und Hausnummer','strasse',''],['k_plz','PLZ','plz',''],['k_ort','Ort','ort',''],['k_ust','USt-IdNr. (freiwillig)','ust_id','DE123456789'],['k_rmail','E-Mail für Rechnungen','rechnung_email','leer = an Ihre Login-Adresse']];
   var AN='<div class="sw-field"><label for="k_anrede">Anrede</label><select id="k_anrede"><option value="">keine Angabe</option><option'+(p.anrede==='Frau'?' selected':'')+'>Frau</option><option'+(p.anrede==='Herr'?' selected':'')+'>Herr</option></select></div>';
   var h='<p style="margin:0 0 18px"><a href="'+(window._kontoZurueck||'#/check')+'">← Zur Übersicht</a></p><h1>Kundenkonto</h1><p class="sw-muted">Hier ändern Sie Ihre Daten, Ihr Passwort und Ihre Abos.</p>';
   h+='<section class="sw-card"><h2>Ihre Daten und Rechnungsangaben</h2><div class="sw-grid">'+AN+F.map(function(f){return '<div class="sw-field"><label for="'+f[0]+'">'+E(f[1])+'</label><input id="'+f[0]+'" type="text" placeholder="'+E(f[3])+'" value="'+E(p[f[2]]||'')+'"></div>';}).join('')+

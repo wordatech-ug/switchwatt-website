@@ -8,9 +8,9 @@
   try { verlauf = JSON.parse(sessionStorage.getItem(KEY) || '[]') || []; } catch (e) { verlauf = []; }
   function speichern() { try { sessionStorage.setItem(KEY, JSON.stringify(verlauf.slice(-20))); } catch (e) {} }
 
-  var WATTI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="%W%" height="%W%" aria-hidden="true"><defs><linearGradient id="swg%N%" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C7FF"/></linearGradient><linearGradient id="sws%N%" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA6FF"/><stop offset="1" stop-color="#2F54EB"/></linearGradient></defs><path d="M17 48h29a10 10 0 0 0 .9-20A14.5 14.5 0 0 0 19.6 24.8 11.8 11.8 0 0 0 17 48z" fill="url(#swg%N%)"/><path d="M45 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="url(#sws%N%)"/><path d="M53 22l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#8FA6FF"/></svg>';
-  var wattiN = 0;
-  function watti(w) { wattiN++; return WATTI.replace(/%W%/g, w).replace(/%N%/g, String(wattiN)); }
+  var LUMI = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="%W%" height="%W%" aria-hidden="true"><defs><linearGradient id="swg%N%" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9C7FF"/></linearGradient><linearGradient id="sws%N%" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FA6FF"/><stop offset="1" stop-color="#2F54EB"/></linearGradient></defs><path d="M17 48h29a10 10 0 0 0 .9-20A14.5 14.5 0 0 0 19.6 24.8 11.8 11.8 0 0 0 17 48z" fill="url(#swg%N%)"/><path d="M45 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="url(#sws%N%)"/><path d="M53 22l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#8FA6FF"/></svg>';
+  var lumiN = 0;
+  function lumi(w) { lumiN++; return LUMI.replace(/%W%/g, w).replace(/%N%/g, String(lumiN)); }
   var css = document.createElement('style');
   css.textContent = [
     '.swc-btn{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;border:1px solid rgba(143,166,255,.5);background:#2F54EB;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3)}',
@@ -42,17 +42,17 @@
 
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'swc-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'swc-box');
-  var ICON_AUF = watti(38) + '<span class="t">Fragen?</span>';
+  var ICON_AUF = lumi(38) + '<span class="t">Fragen?</span>';
   var ICON_ZU = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="t">Schließen</span>';
   btn.innerHTML = ICON_AUF;
-  btn.setAttribute('aria-label', 'Chat mit Watti öffnen');
+  btn.setAttribute('aria-label', 'Chat mit Lumi öffnen');
 
   var box = document.createElement('section');
-  box.id = 'swc-box'; box.className = 'swc-box'; box.hidden = true; box.setAttribute('aria-label', 'Watti, der KI-Assistent von SwitchWatt');
-  box.innerHTML = '<div class="swc-kopf"><div class="swc-wer">' + watti(40) + '<div><strong>Watti</strong><small>Fragen zu SwitchWatt und Direktvermarktung</small></div></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
+  box.id = 'swc-box'; box.className = 'swc-box'; box.hidden = true; box.setAttribute('aria-label', 'Lumi, der KI-Assistent von SwitchWatt');
+  box.innerHTML = '<div class="swc-kopf"><div class="swc-wer">' + lumi(40) + '<div><strong>Lumi</strong><small>Fragen zu SwitchWatt und Direktvermarktung</small></div></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
     '<div class="swc-liste" aria-live="polite"></div>' +
     '<form class="swc-form"><label for="swc-in" style="position:absolute;left:-9999px">Ihre Frage</label><textarea id="swc-in" rows="1" maxlength="1000" placeholder="Ihre Frage …"></textarea><button type="submit" aria-label="Senden">Senden</button></form>' +
-    '<div class="swc-fuss">Watti ist eine KI, Antworten ohne Gewähr. <a href="datenschutz.html">Datenschutz</a></div>';
+    '<div class="swc-fuss">Lumi ist eine KI, Antworten ohne Gewähr. <a href="datenschutz.html">Datenschutz</a></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var liste = box.querySelector('.swc-liste'), form = box.querySelector('form'), feld = box.querySelector('textarea'), senden = form.querySelector('button');
 
@@ -71,7 +71,7 @@
   var TIPPS = ['Wie läuft ein Wechsel ab?', 'Wie funktioniert der Abrechnungs-Check?', 'Was ist die Marktprämie?', 'Was passiert bei negativen Strompreisen?'];
   function start() {
     liste.innerHTML = '';
-    zeige('assistant', 'Hallo, ich bin Watti! Ich beantworte allgemeine Fragen zu SwitchWatt und zur Direktvermarktung. Ihren konkreten Vertrag oder Ihre Abrechnung sieht sich gern unser Team an.');
+    zeige('assistant', 'Hallo, ich bin Lumi! Ich beantworte allgemeine Fragen zu SwitchWatt und zur Direktvermarktung. Ihren konkreten Vertrag oder Ihre Abrechnung sieht sich gern unser Team an.');
     if (!verlauf.length) {
       var t = document.createElement('div'); t.className = 'swc-tipps';
       TIPPS.forEach(function (q) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = function () { t.remove(); frage(q); }; t.appendChild(b); });
@@ -100,7 +100,7 @@
     box.hidden = !offen; btn.setAttribute('aria-expanded', offen ? 'true' : 'false');
     // Handy: Seite dahinter nicht mitscrollen lassen
     try { document.documentElement.style.overflow = offen && window.innerWidth <= 520 ? 'hidden' : ''; } catch (e) {}
-    btn.innerHTML = offen ? ICON_ZU : ICON_AUF; btn.setAttribute('aria-label', offen ? 'Chat schließen' : 'Chat mit Watti öffnen');
+    btn.innerHTML = offen ? ICON_ZU : ICON_AUF; btn.setAttribute('aria-label', offen ? 'Chat schließen' : 'Chat mit Lumi öffnen');
     if (offen) { if (!liste.childNodes.length) start(); setTimeout(function () { feld.focus(); }, 50); }
   }
   btn.onclick = function () { auf(box.hidden); };

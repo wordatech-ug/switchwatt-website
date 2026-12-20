@@ -125,7 +125,7 @@ async function renderHome(){
   var vmAlt=vms.some(function(v){return SW.VOLLMACHT_GUELTIG.indexOf(v.version)<0;});
   if(offenA.length){
     h+='<section class="sw-card hl"><h2>'+(gedeckt.length?'Vollmacht für weitere Anlagen':'2. Vollmacht erteilen')+'</h2>'+(vmAlt&&!gedeckt.length?'<p>Wir haben die Vollmacht überarbeitet: Kündigung und neuen Vertrag unterschreiben Sie immer selbst, wir bereiten nur vor und übermitteln. Bitte erteilen Sie die neue Fassung.</p>':'')+
-    '<ul class="sw-vmkurz"><li><strong>Sie erlauben uns:</strong> Angebote bei Direktvermarktern einzuholen und dafür Ihre Anlagendaten weiterzugeben, und die Einspeisedaten beim Netzbetreiber anzufordern.</li><li><strong>Erst wenn Sie ein Angebot freigeben,</strong> bereiten wir Kündigung und neuen Vertrag vor. Unterschreiben tun Sie selbst, wir übermitteln die Unterlagen.</li><li><strong>Widerruf</strong> jederzeit hier im Kundenkonto oder per E-Mail an angebote@switchwatt.de.</li></ul>'+
+    '<ul class="sw-vmkurz"><li><strong>Sie erlauben uns:</strong> Angebote bei Direktvermarktern einzuholen und dafür Ihre Anlagendaten weiterzugeben, und die Einspeisedaten beim Netzbetreiber anzufordern.</li><li><strong>Erst wenn Sie ein Angebot freigeben,</strong> bereiten wir Kündigung und neuen Vertrag vor. Sie unterschreiben beides selbst, wir übermitteln die Unterlagen.</li><li><strong>Widerruf</strong> jederzeit hier im Kundenkonto oder per E-Mail an angebote@switchwatt.de.</li></ul>'+
     '<details class="sw-vmdet"><summary>Vollständigen Text der Vollmacht lesen</summary><div class="sw-vm">'+SW.VOLLMACHT_HTML+'</div></details>'+
     '<form id="vmf" style="margin-top:16px"><label>Für welche Anlagen?</label>'+
     (offenA.length>1?'<label class="sw-check" style="margin:6px 0 4px"><input type="checkbox" id="vmall"><span><strong>Alle auswählen</strong></span></label>':'')+
@@ -239,12 +239,14 @@ function mountReview(a,box){
   if(vals.name==='Neue Anlage'||!vals.name||vals.name===a._autoName){vals.name=((String(vals.standort||'').match(/\d{5}\s+([^,]+)/)||[])[1]||'').trim()||(pick&&pick.name)||'';a._autoName=vals.name;}
   var badges={};
   FIELDS.forEach(function(f){var k=f[0],src=aus[k],rk=REGMAP[k],rv=pick&&rk?pick[rk]:null;
+    if(k==='betreiber'&&rv&&/nat(ü|ue)rliche person|^ABR\d/i.test(rv))rv=null; // Register nennt Privatpersonen nicht beim Namen
     if(rv!=null&&(vals[k]==null||vals[k]==='')){vals[k]=rv;badges[k]='<span class="sw-src ok">aus dem Marktstammdatenregister</span>';return;}
     var s=rk&&pick?same(k,vals[k],rv):null;
     if(s===true){badges[k]='<span class="sw-src ok">stimmt mit dem Register überein</span>';return;}
     if(s===false){badges[k]='<span class="sw-src sw-warn">Register sagt: '+E(k==='kwp'?SW.num(rv,2)+' kWp':rv)+' <button type="button" class="sw-take" data-k="'+k+'" data-v="'+E(rv)+'">übernehmen</button></span>';return;}
     if(src&&src.wert!=null){badges[k]=src.sicher===false?'<span class="sw-src sw-warn">bitte prüfen, im Dokument nicht eindeutig</span>':'<span class="sw-src doc">aus Ihrem Dokument</span>';}
   });
+  if((!vals.betreiber||/nat(ü|ue)rliche person|^ABR\d/i.test(String(vals.betreiber)))&&profile&&(profile.firma||profile.name)){vals.betreiber=profile.firma||profile.name;badges.betreiber='<span class="sw-src sw-warn">aus Ihrem Kundenkonto, bitte prüfen</span>';}
   var intro=a.auslesung?'Wir haben Ihr Dokument ausgelesen'+(pick?' und mit dem Marktstammdatenregister abgeglichen':'')+'. Bitte prüfen Sie alles kurz, gelb markierte Felder genau.':'Bitte ergänzen Sie die Daten Ihrer Anlage. Mit MaStR-Nummer oder PLZ und Leistung gleichen wir sie mit dem Marktstammdatenregister ab.';
   var h='<h2>Bitte prüfen Sie die Daten</h2><p class="sw-muted">'+intro+'</p>';
   if(reg.length>1&&a._pick==null){h+='<div class="sw-msg info">Im Register gibt es mehrere Anlagen in dieser Gegend. Welche ist Ihre?</div>'+reg.map(function(u,i){return '<button type="button" class="sw-pick" data-i="'+i+'"><strong>'+E(u.name||u.mastr)+'</strong><span>'+SW.num(u.kwp,2)+' kWp · '+E(u.standort)+' · '+E(u.betreiber||'')+'</span></button>';}).join('')+'<button type="button" class="sw-pick" data-i="-1"><strong>Keine davon</strong></button>';}
@@ -539,7 +541,7 @@ function checkSection(a,checks,allDocs,cf,abo){
       '<h3 style="margin:18px 0 6px">Abrechnungen des Monats</h3>'+
       '<label class="sw-drop sw-drop-ck" for="ck_files"><strong>Abrechnungen hierher ziehen oder auswählen</strong><span class="sw-muted">Eine vom Direktvermarkter, eine vom Netzbetreiber. Sie heißen oft „Gutschrift“. Gern beide auf einmal, PDF oder Foto.</span></label>'+
       '<input id="ck_files" type="file" multiple hidden accept="application/pdf,image/jpeg,image/png"><ul class="sw-chips" id="ck_list"></ul>'+
-      '<h3 style="margin:18px 0 6px">Monitoring-Export <span class="sw-muted" style="font-weight:400;font-size:14px">('+(a.vcom_system_key?'kommt automatisch':'empfohlen')+')</span></h3><input id="ck_mon" type="file" accept="application/pdf,image/jpeg,image/png,.csv,.txt,.xlsx,.xls,text/csv"><div class="sw-hint">'+(a.vcom_system_key?'Ihre Anlage ist mit meteocontrol verbunden. Den Ertrag holen wir beim Prüfen automatisch. Laden Sie hier nur etwas hoch, wenn Sie andere Werte verwenden möchten.':'Die Monatswerte aus Ihrem Monitoring (SMA, Solar-Log, meteocontrol, Fronius o. ä.). Dann vergleichen wir, was erzeugt und was abgerechnet wurde.')+'</div>'+
+      '<h3 style="margin:18px 0 6px">Monitoring-Export <span class="sw-muted" style="font-weight:400;font-size:14px">('+(a.vcom_system_key?'kommt automatisch':'empfohlen')+')</span></h3><label class="sw-drop" for="ck_mon"><strong>Monitoring-Export hierher ziehen oder auswählen</strong><span class="sw-muted">CSV, Excel, PDF oder Foto</span><span id="ck_monn" style="color:#C9D4FF"></span></label><input id="ck_mon" type="file" hidden accept="application/pdf,image/jpeg,image/png,.csv,.txt,.xlsx,.xls,text/csv"><div class="sw-hint">'+(a.vcom_system_key?'Ihre Anlage ist mit meteocontrol verbunden. Den Ertrag holen wir beim Prüfen automatisch. Laden Sie hier nur etwas hoch, wenn Sie andere Werte verwenden möchten.':'Die Monatswerte aus Ihrem Monitoring (SMA, Solar-Log, meteocontrol, Fronius o. ä.). Dann vergleichen wir, was erzeugt und was abgerechnet wurde.')+'</div>'+
       '<div id="ck_err"></div><div class="sw-row" style="margin-top:16px;align-items:center;gap:12px"><button class="sw-btn" id="ck_go">Prüfen</button><label for="ck_m" class="sw-muted" style="font-size:14px;margin:0">Monat</label><select id="ck_m" class="sw-sel-sm">'+monatsListe()+'</select></div>';
   }
   window._ckChecks=checks;window._ckAnlage=a;
@@ -603,6 +605,7 @@ function mountCheck(a,id){
     $('#ck_list').querySelectorAll('select').forEach(function(sel){sel.onchange=function(){liste[+sel.dataset.i].art=sel.value;};});
     $('#ck_list').querySelectorAll('[data-x]').forEach(function(x){x.onclick=function(){liste.splice(+x.dataset.x,1);zeige();};});};
   fi.onchange=function(){Array.prototype.forEach.call(fi.files,function(f){if(!liste.some(function(y){return y.f.name===f.name&&y.f.size===f.size;}))liste.push({f:f,art:istNb(f.name)?'gutschrift_nb':'gutschrift_dv'});});var dt=new DataTransfer();fi.files=dt.files;zeige();};
+  var mi=$('#ck_mon');if(mi)mi.onchange=function(){$('#ck_monn').textContent=mi.files&&mi.files[0]?'Ausgewählt: '+mi.files[0].name:'';};
   go.onclick=async function(){var b=this,mSel=$('#ck_m').value,auto=mSel==='auto',m=auto?vormonat():mSel,dv=liste.filter(function(x){return x.art==='gutschrift_dv';}).map(function(x){return x.f;}),nb=liste.filter(function(x){return x.art==='gutschrift_nb';}).map(function(x){return x.f;});var mo=Array.prototype.slice.call(($('#ck_mon')||{}).files||[]);$('#ck_err').innerHTML='';
     if(!/^\d{4}-\d{2}$/.test(m)){$('#ck_err').innerHTML=msg('err','Bitte den Monat wählen.');return;}
     if(!dv.length&&!nb.length&&!mo.length){$('#ck_err').innerHTML=msg('err','Bitte mindestens eine Abrechnung auswählen, am besten beide.');return;}

@@ -17,7 +17,7 @@
 <main class="sw-wrap" id="app"><p class="sw-muted" style="margin-top:40px">Wird geladen …</p></main>
 <footer style="border-top:1px solid rgba(255,255,255,.16);padding:20px;text-align:center;font-size:13px;color:#B8B8C2"><a href="agb.html" style="color:#C4C4CC">AGB</a> · <a href="impressum.html#kontakt" style="color:#C4C4CC">Kontakt</a> · <a href="impressum.html" style="color:#C4C4CC">Impressum</a> · <a href="datenschutz.html" style="color:#C4C4CC">Datenschutz</a></footer>
 <div id="modal"></div>
-<script src="sw-api.js?v=33"></script>
+<script src="sw-api.js?v=34"></script>
 <script>
 (function(){
 var app=document.getElementById('app'),nav=document.getElementById('topnav'),modal=document.getElementById('modal');
@@ -284,7 +284,7 @@ async function renderAnlage(id,mode){
     SW.rest('angebote?select=*&anlage_id=eq.'+encodeURIComponent(id)+'&order=empfohlen.desc,ersparnis_jahr.desc.nullslast'),SW.rest('freigaben?select=*&anlage_id=eq.'+encodeURIComponent(id)),
     SW.rest('verlauf?select=*&anlage_id=eq.'+encodeURIComponent(id)+'&order=created_at.desc'),SW.rest('vollmachten?select=version,anlagen&widerrufen_at=is.null'),SW.rest('pruefungen?select=*&anlage_id=eq.'+encodeURIComponent(id)+'&order=monat.desc'),SW.rest('check_frei?select=*&anlage_id=eq.'+encodeURIComponent(id)),SW.rest('abos?select=*&anlage_id=eq.'+encodeURIComponent(id)).catch(function(){return [];}),SW.rest('wechsel_zahlungen?select=*&anlage_id=eq.'+encodeURIComponent(id)).catch(function(){return [];})]);
   var a=r[0][0];if(!a){app.innerHTML=msg('err','Diese Anlage wurde nicht gefunden.')+'<a href="#/">Zur Übersicht</a>';return;}
-  var allDocs=r[1],docs=allDocs.filter(function(x){return String(x.art).indexOf('gutschrift_')!==0&&x.art!=='monitoring';}),offers=r[2],fg=r[3][0],log=r[4],hasVm=vmDeckt(r[5],id),checks=r[6]||[],cf=r[7][0]||null,abo=(r[8]||[])[0]||null,wz=(r[9]||[])[0]||null;window._wz=wz;
+  var allDocs=r[1],docs=allDocs.filter(function(x){return String(x.art).indexOf('gutschrift_')!==0&&x.art!=='monitoring'&&x.art!=='lastgang';}),offers=r[2],fg=r[3][0],log=r[4],hasVm=vmDeckt(r[5],id),checks=r[6]||[],cf=r[7][0]||null,abo=(r[8]||[])[0]||null,wz=(r[9]||[])[0]||null;window._wz=wz;
   var editable=mode==='check'||['neu','in_pruefung'].indexOf(a.status)>=0, dd=SW.daysUntil(a.kuendigung_bis);
   var CKM=mode==='check';
   window._ckWechsel=hasVm||['in_pruefung','angebote','freigegeben','kuendigung','gewechselt'].indexOf(a.status)>=0;
@@ -542,13 +542,14 @@ function checkSection(a,checks,allDocs,cf,abo){
       '<label class="sw-drop sw-drop-ck" for="ck_files"><strong>Abrechnungen hierher ziehen oder auswählen</strong><span class="sw-muted">Eine vom Direktvermarkter, eine vom Netzbetreiber. Sie heißen oft „Gutschrift“. Gern beide auf einmal, PDF oder Foto.</span></label>'+
       '<input id="ck_files" type="file" multiple hidden accept="application/pdf,image/jpeg,image/png"><ul class="sw-chips" id="ck_list"></ul>'+
       '<h3 style="margin:18px 0 6px">Monitoring-Export <span class="sw-muted" style="font-weight:400;font-size:14px">('+(a.vcom_system_key?'kommt automatisch':'empfohlen')+')</span></h3><label class="sw-drop" for="ck_mon"><strong>Monitoring-Export hierher ziehen oder auswählen</strong><span class="sw-muted">CSV, Excel, PDF oder Foto</span><span id="ck_monn" style="color:#C9D4FF"></span></label><input id="ck_mon" type="file" hidden accept="application/pdf,image/jpeg,image/png,.csv,.txt,.xlsx,.xls,text/csv"><div class="sw-hint">'+(a.vcom_system_key?'Ihre Anlage ist mit meteocontrol verbunden. Den Ertrag holen wir beim Prüfen automatisch. Laden Sie hier nur etwas hoch, wenn Sie andere Werte verwenden möchten.':'Die Monatswerte aus Ihrem Monitoring (SMA, Solar-Log, meteocontrol, Fronius o. ä.). Dann vergleichen wir, was erzeugt und was abgerechnet wurde.')+'</div>'+
+      '<details style="margin-top:14px"><summary style="cursor:pointer;color:#C9D4FF">Vergütung nach Börsenpreis (Spot, Index)? Lastgang hinzufügen</summary><label class="sw-drop" for="ck_lg" style="margin-top:8px"><strong>Lastgang hierher ziehen oder auswählen</strong><span class="sw-muted">Viertelstundenwerte der Einspeisung vom Messstellenbetreiber, CSV oder Excel</span><span id="ck_lgn" style="color:#C9D4FF"></span></label><input id="ck_lg" type="file" hidden accept=".csv,.txt,.xlsx,.xls,text/csv"><div class="sw-hint">Damit rechnen wir den Spotpreis Ihres Direktvermarkters Viertelstunde für Viertelstunde nach und zeigen, warum er vom Marktwert Solar abweicht. Maßgeblich ist der Lastgang vom Messstellenbetreiber, denn damit rechnet auch Ihr Direktvermarkter.'+(a.vcom_system_key?' Ohne Datei nehmen wir die Viertelstundenwerte aus meteocontrol.':'')+'</div></details>'+
       '<div id="ck_err"></div><div class="sw-row" style="margin-top:16px;align-items:center;gap:12px"><button class="sw-btn" id="ck_go">Prüfen</button><label for="ck_m" class="sw-muted" style="font-size:14px;margin:0">Monat</label><select id="ck_m" class="sw-sel-sm">'+monatsListe()+'</select></div>';
   }
   window._ckChecks=checks;window._ckAnlage=a;
   if(checks.length){
     var openM=window._ckOpen||String(checks[0].monat).slice(0,7);
     h+='<h3 style="margin:30px 0 10px">Ergebnisse</h3>'+ckTable(checks)+'<div class="sw-ck-months">'+checks.map(function(c,i){var s=CK[c.status]||CK.fehler,m=String(c.monat).slice(0,7);
-      var files=allDocs.filter(function(d){return String(d.monat||'').slice(0,7)===m&&(String(d.art).indexOf('gutschrift_')===0||d.art==='monitoring');});
+      var files=allDocs.filter(function(d){return String(d.monat||'').slice(0,7)===m&&(String(d.art).indexOf('gutschrift_')===0||d.art==='monitoring'||d.art==='lastgang');});
       return '<details class="sw-ck" id="ck-'+m+'"'+(m===openM?' open':'')+'><summary><span>'+s[0]+'</span><strong>'+monatName(m)+'</strong><span class="sw-badge" style="--c:'+s[2]+'">'+s[1]+'</span></summary>'+checkBody(c.ergebnis,a.id,m)+
       '<div class="sw-ck-akt">'+files.map(function(d){return '<a class="sw-btn ghost small" href="#" data-file="'+E(d.pfad)+'">'+E(SW.ART[d.art]||d.art)+'</a>';}).join('')+'<a class="sw-btn ghost small" href="#" data-recheck="'+m+'">Erneut prüfen</a><a class="sw-btn ghost small" href="#" data-print="'+m+'">Bericht drucken</a></div></details>';}).join('')+'</div><p style="font-size:14px;margin:14px 0 0"><a href="#" data-print="alle">Alle Monate als Bericht drucken oder als PDF speichern</a></p>';
   } else h+='<p class="sw-muted" style="margin:16px 0 0;font-size:14px">Noch keine Prüfung.</p>';
@@ -606,12 +607,13 @@ function mountCheck(a,id){
     $('#ck_list').querySelectorAll('[data-x]').forEach(function(x){x.onclick=function(){liste.splice(+x.dataset.x,1);zeige();};});};
   fi.onchange=function(){Array.prototype.forEach.call(fi.files,function(f){if(!liste.some(function(y){return y.f.name===f.name&&y.f.size===f.size;}))liste.push({f:f,art:istNb(f.name)?'gutschrift_nb':'gutschrift_dv'});});var dt=new DataTransfer();fi.files=dt.files;zeige();};
   var mi=$('#ck_mon');if(mi)mi.onchange=function(){$('#ck_monn').textContent=mi.files&&mi.files[0]?'Ausgewählt: '+mi.files[0].name:'';};
-  go.onclick=async function(){var b=this,mSel=$('#ck_m').value,auto=mSel==='auto',m=auto?vormonat():mSel,dv=liste.filter(function(x){return x.art==='gutschrift_dv';}).map(function(x){return x.f;}),nb=liste.filter(function(x){return x.art==='gutschrift_nb';}).map(function(x){return x.f;});var mo=Array.prototype.slice.call(($('#ck_mon')||{}).files||[]);$('#ck_err').innerHTML='';
+  var lgi=$('#ck_lg');if(lgi)lgi.onchange=function(){$('#ck_lgn').textContent=lgi.files&&lgi.files[0]?'Ausgewählt: '+lgi.files[0].name:'';};
+  go.onclick=async function(){var b=this,mSel=$('#ck_m').value,auto=mSel==='auto',m=auto?vormonat():mSel,dv=liste.filter(function(x){return x.art==='gutschrift_dv';}).map(function(x){return x.f;}),nb=liste.filter(function(x){return x.art==='gutschrift_nb';}).map(function(x){return x.f;});var mo=Array.prototype.slice.call(($('#ck_mon')||{}).files||[]),lgf=Array.prototype.slice.call(($('#ck_lg')||{}).files||[]);$('#ck_err').innerHTML='';
     if(!/^\d{4}-\d{2}$/.test(m)){$('#ck_err').innerHTML=msg('err','Bitte den Monat wählen.');return;}
     if(!dv.length&&!nb.length&&!mo.length){$('#ck_err').innerHTML=msg('err','Bitte mindestens eine Abrechnung auswählen, am besten beide.');return;}
-    if(dv.length+nb.length+mo.length>6){$('#ck_err').innerHTML=msg('err','Bitte höchstens sechs Dateien auf einmal.');return;}
+    if(dv.length+nb.length+mo.length+lgf.length>6){$('#ck_err').innerHTML=msg('err','Bitte höchstens sechs Dateien auf einmal.');return;}
     busy(b,true,'Wird hochgeladen …');
-    try{for(var i=0;i<dv.length;i++)await uploadCheck(a,dv[i],'gutschrift_dv',m);for(var k=0;k<nb.length;k++)await uploadCheck(a,nb[k],'gutschrift_nb',m);for(var q=0;q<mo.length;q++)await uploadCheck(a,mo[q],'monitoring',m);await runCheck(a,id,m,b,auto,mo.length>0);}
+    try{for(var i=0;i<dv.length;i++)await uploadCheck(a,dv[i],'gutschrift_dv',m);for(var k=0;k<nb.length;k++)await uploadCheck(a,nb[k],'gutschrift_nb',m);for(var q=0;q<mo.length;q++)await uploadCheck(a,mo[q],'monitoring',m);for(var g=0;g<lgf.length;g++)await uploadCheck(a,lgf[g],'lastgang',m);await runCheck(a,id,m,b,auto,mo.length>0);}
     catch(x){$('#ck_err').innerHTML=msg('err',x.message);busy(b,false);}};
   app.querySelectorAll('[data-recheck]').forEach(function(l){l.onclick=async function(e){e.preventDefault();try{await runCheck(a,id,l.dataset.recheck,go);}catch(x){alertBox(x.message);}};});
 }

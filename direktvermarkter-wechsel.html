@@ -102,7 +102,7 @@ details[open] .sw-plus{transform:rotate(45deg)}
 </nav>
 
 <header id="top" style="position: relative; padding: 130px 24px 220px; text-align: center">
-<video id="sw-hero" aria-hidden="true" muted="muted" loop="loop" playsinline="playsinline" preload="none" poster="hero-poster.jpg?v=2" data-src="hero.mp4?v=2" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video>
+<video id="sw-hero" aria-hidden="true" muted="muted" loop="loop" playsinline="playsinline" preload="none" poster="hero-poster.jpg?v=3" data-src="hero.mp4?v=3" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video>
 <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,26,44,0.38) 0%, rgba(20,26,44,0.22) 40%, rgba(20,26,44,0.3) 70%, #3B4761 100%)"></div>
 <div aria-hidden="true" class="sw-glow" style="position: absolute; left: 50%; top: -260px; width: 1200px; height: 620px; margin-left: -600px; border-radius: 50%; background: radial-gradient(closest-side, rgba(47,84,235,0.35), rgba(47,84,235,0.08) 60%, rgba(0,0,0,0) 100%)"></div>
 <div aria-hidden="true" style="position: absolute; left: 50%; bottom: -520px; width: 1600px; height: 700px; margin-left: -800px; border-radius: 50%; border-top: 1px solid rgba(143,166,255,0.45); box-shadow: 0 -40px 120px rgba(47,84,235,0.35)"></div>
@@ -405,11 +405,9 @@ calc();
 <script>(function(){try{var s=JSON.parse(localStorage.getItem('sw-session')||'null');if(!s||!s.access_token)return;document.querySelectorAll('a').forEach(function(a){if(a.textContent.trim()==='Anmelden'&&/portal\.html/.test(a.getAttribute('href')||'')){a.textContent='Kundenkonto';a.setAttribute('href','portal.html#/konto');}});}catch(e){}})();</script>
 <script>
 (function(){var v=document.getElementById('sw-hero');if(!v)return;
-// Handy: nur Standbild (spart Daten, ruhiger). Ab Tablet-Breite: Video in halber Geschwindigkeit.
+// Handy: nur Standbild (spart Daten, ruhiger). Ab Tablet-Breite: Video (bereits in der Datei verlangsamt und weich überblendet).
 if(window.matchMedia('(max-width: 760px)').matches||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 v.src=v.getAttribute('data-src');v.muted=true;
-var slow=function(){try{v.defaultPlaybackRate=0.5;v.playbackRate=0.5;}catch(e){}};
-v.addEventListener('loadedmetadata',slow);v.addEventListener('play',slow);
 var p=v.play();if(p&&p.catch)p.catch(function(){});})();
 </script>
 </body>

@@ -153,7 +153,7 @@
   SW.dateTime = function (d) { if (!d) return '–'; return new Date(d).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }); };
   SW.num = function (n, digits) { if (n == null || n === '') return '–'; return Number(n).toLocaleString('de-DE', { maximumFractionDigits: digits == null ? 0 : digits, minimumFractionDigits: digits || 0 }); };
   SW.STATUS = {
-    neu: ['Eingereicht', '#8FA6FF'], in_pruefung: ['Wir prüfen', '#F5B70A'], angebote: ['Angebote liegen vor', '#22C55E'],
+    neu: ['Entwurf', '#A1A1AA'], in_pruefung: ['Auftrag erteilt', '#8FA6FF'], angebote: ['Angebote liegen vor', '#22C55E'],
     freigegeben: ['Freigegeben', '#22C55E'], kuendigung: ['Kündigung läuft', '#F5B70A'], gewechselt: ['Gewechselt', '#22C55E'],
     abgebrochen: ['Abgebrochen', '#71717A']
   };

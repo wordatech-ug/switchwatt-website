@@ -186,3 +186,4 @@ input[type=file]::file-selector-button:hover{background:rgba(255,255,255,.12)}
 .sw-ws-ok{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.35);color:#BBF7D0}
 
 .sw-fv-auf{font-size:13px;color:#8FA6FF;margin-left:8px;white-space:nowrap}.sw-fv-auf::after{content:' ▾'}.sw-fv[open] .sw-fv-auf{font-size:0}.sw-fv[open] .sw-fv-auf::after{content:'Text ausblenden ▴';font-size:13px}
+.sw-pkt{font-size:15px;line-height:2;color:#D4D4D8}.sw-pkt.ok{color:#86EFAC}.sw-pkt a{font-size:14px;margin-left:6px}

@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.stripe.com; font-src 'self'; connect-src https://fyseraoxefnwsayvqzps.supabase.co https://api.stripe.com https://*.stripe.com; frame-src blob: https://js.stripe.com https://*.stripe.com; base-uri 'self'; form-action 'self'">
 <title>Kundenkonto – SwitchWatt</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232F54EB'/%3E%3Cpath d='M34 17.5A12 12 0 1 0 36 26' fill='none' stroke='%23fff' stroke-width='3.8' stroke-linecap='round'/%3E%3Cpath d='M36.5 10.5v7.5H29' fill='none' stroke='%23fff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25.5 15.5l-6 10h5l-2 7.5 7.5-10.5h-5l2.5-7z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="sw-portal.css?v=31">
+<link rel="stylesheet" href="sw-portal.css?v=32">
 </head>
 <body>
 <div class="sw-top"><div>
@@ -17,7 +17,7 @@
 <main class="sw-wrap" id="app"><p class="sw-muted" style="margin-top:40px">Wird geladen …</p></main>
 <footer style="border-top:1px solid rgba(255,255,255,.16);padding:20px;text-align:center;font-size:13px;color:#B8B8C2"><a href="agb.html" style="color:#C4C4CC">AGB</a> · <a href="impressum.html#kontakt" style="color:#C4C4CC">Kontakt</a> · <a href="impressum.html" style="color:#C4C4CC">Impressum</a> · <a href="datenschutz.html" style="color:#C4C4CC">Datenschutz</a></footer>
 <div id="modal"></div>
-<script src="sw-api.js?v=35"></script>
+<script src="sw-api.js?v=36"></script>
 <script>
 (function(){
 var app=document.getElementById('app'),nav=document.getElementById('topnav'),modal=document.getElementById('modal');
@@ -302,11 +302,12 @@ async function renderAnlage(id,mode){
   if(CKM&&/[?&]abo=ok/.test(location.search)&&!window._aboSync){window._aboSync=1;history.replaceState(null,'',location.pathname+location.hash);app.innerHTML=msg('info','Zahlung wird bestätigt …');try{await SW.fn('stripe',{aktion:'sync',anlage_id:id});}catch(x){}return renderAnlage(id,mode);}
   var h='<p style="margin-top:28px"><a href="'+(CKM?'#/check':'#/')+'">← Zur Übersicht</a></p><div class="sw-row" style="justify-content:space-between"><h1 style="margin-bottom:0">'+E(a.name)+'</h1>'+(CKM?'':SW.badge(a.status))+'</div>'+
     (CKM?'<p class="sw-sub">'+[a.kwp?SW.num(a.kwp,1)+' kWp':'',a.direktvermarkter?E(a.direktvermarkter):'',a.standort?E(a.standort):''].filter(Boolean).join(' · ')+'</p>':'');
-  if(!CKM&&!allDocs.some(function(x){return x.art==='vertrag';}))h+=msg('info','Für den Wechsel brauchen wir Ihren Vertrag mit dem Direktvermarkter. Nur daraus kennen wir Laufzeit und Kündigungsfrist. Bitte unten bei „Dokumente“ als „Vertrag“ hochladen.');
+  var hatVertrag=allDocs.some(function(x){return x.art==='vertrag';});
+  if(!CKM&&a.auftrag_at&&!hatVertrag)h+=msg('info','Für den Wechsel brauchen wir Ihren Vertrag mit dem Direktvermarkter. Nur daraus kennen wir Laufzeit und Kündigungsfrist. Bitte unten bei „Dokumente“ als „Vertrag“ hochladen.');
   if(!CKM&&a.kuendigung_bis&&dd!=null&&dd>SW.ZU_FRUEH_TAGE&&['neu','in_pruefung'].indexOf(a.status)>=0)h+=msg('info','Ihr Vertrag kann erst spät gekündigt werden: spätestens bis '+SW.date(a.kuendigung_bis)+'. Angebote der Direktvermarkter gelten meist nur wenige Wochen. Damit Sie aktuelle Preise bekommen, holen wir die Angebote rund '+SW.VORLAUF_MONATE+' Monate vor Ihrer Kündigungsfrist ein, also ab '+SW.date(SW.angeboteAb(a.kuendigung_bis))+'. Wir melden uns dann automatisch per E-Mail bei Ihnen. Bis dahin müssen Sie nichts tun.');
-  if(!CKM&&a.kuendigung_bis&&dd!=null&&dd>=0&&dd<=45&&!fg)h+=msg('info','Der späteste Kündigungstermin ist der '+SW.date(a.kuendigung_bis)+' (noch '+dd+' Tage). Wir behalten das im Blick.');
+  if(!CKM&&a.kuendigung_bis&&dd!=null&&dd>=0&&dd<=45&&!fg)h+=msg(a.auftrag_at?'info':'err','Der späteste Kündigungstermin ist der '+SW.date(a.kuendigung_bis)+' (noch '+dd+' Tage). '+(a.auftrag_at?'Wir behalten das im Blick.':'Bitte starten Sie den Vergleich bald, damit wir rechtzeitig Angebote einholen können.'));
   if(window._wsFehler){h+=msg('err',window._wsFehler);window._wsFehler=null;}
-  if(!CKM&&!hasVm)h+=msg('info','Damit wir für diese Anlage Angebote einholen dürfen, erteilen Sie bitte noch die Vollmacht. Das geht auf der Übersicht in einer Minute.');
+  if(!CKM&&a.auftrag_at&&!hasVm)h+=msg('info','Damit wir für diese Anlage Angebote einholen dürfen, erteilen Sie bitte noch die Vollmacht. Das geht auf der Übersicht in einer Minute.');
   var needReview=editable&&!a.daten_bestaetigt_at;
   if(needReview)h+='<section class="sw-card hl" id="review"></section>';
   if(CKM)h+=checkSection(a,checks,allDocs,cf,abo);
@@ -324,6 +325,16 @@ async function renderAnlage(id,mode){
       (!fg?'<button class="sw-btn small" style="margin-top:12px" data-pick="'+o.id+'">Dieses Angebot wählen</button>':'')+'</div>';});
     if(fg)h+=msg('ok','Freigegeben am '+SW.dateTime(fg.freigegeben_at)+' von '+fg.name_unterzeichner+'.');
     h+='</section>';
+  } else if(!a.auftrag_at&&['neu','in_pruefung'].indexOf(a.status)>=0){
+    // Vergleich ausdrücklich starten: erst wenn Daten, Vertrag und Vollmacht da sind, gibt der Kunde den Auftrag
+    var pk=function(ok,t,link){return '<div class="sw-pkt'+(ok?' ok':'')+'">'+(ok?'✓':'○')+' '+t+(ok||!link?'':' '+link)+'</div>';};
+    h+='<section class="sw-card hl" id="start"><h2>Vergleich starten</h2><p class="sw-muted" style="margin-top:0">Wenn alles vollständig ist, geben Sie uns hier den Auftrag. Erst dann holen wir Angebote ein.</p>'+
+      pk(!!a.daten_bestaetigt_at,'Daten der Anlage bestätigt',needReview?'<a href="#review" class="sw-jump">jetzt prüfen</a>':'')+
+      pk(hatVertrag,'Vertrag mit dem Direktvermarkter hochgeladen','<a href="#docs" class="sw-jump">jetzt hochladen</a>')+
+      pk(hasVm,'Vollmacht erteilt','<a href="#/">jetzt erteilen</a>')+
+      '<button class="sw-btn" id="startgo" style="margin-top:14px">Vergleich starten</button><div class="sw-hint" style="margin-top:6px">Kostenlos. Die Wechselpauschale zahlen Sie erst, wenn Sie ein Angebot freigeben.</div><div id="starterr"></div></section>';
+  } else if(a.auftrag_at){
+    h+='<section class="sw-card"><h2>✓ Auftrag erteilt am '+SW.date(a.auftrag_at)+'</h2><ol class="sw-muted" style="margin:0;padding-left:20px;line-height:1.9"><li>Wir prüfen Ihren Vertrag'+(a.status==='in_pruefung'?' <span style="color:#8FA6FF">· läuft</span>':'')+'</li><li>Wir holen Angebote ein · meist zwei bis drei Wochen</li><li>Sie wählen ein Angebot und geben es frei</li></ol></section>';
   } else {
     h+='<section class="sw-card"><h2>Angebote</h2><p class="sw-muted" style="margin:0">Noch keine Angebote. Sobald Ihr Vertrag geprüft ist, holen wir Angebote ein und stellen sie hier ein. Das dauert meist zwei bis drei Wochen.</p></section>';
   }
@@ -343,7 +354,7 @@ async function renderAnlage(id,mode){
   if(CKM){h+='<section class="sw-card sw-fold">'+(!needReview?'<details><summary>Daten der Anlage</summary><div class="sw-fold-in">'+datenH.replace('<h2 style="margin:0">Daten der Anlage</h2>','<span></span>')+'</div></details>':'');}
   else if(!needReview)h+='<section class="sw-card">'+datenH+'</section>';
   /* Dokumente */
-  h+=(CKM?'<details><summary>Vertrag und weitere Dokumente ('+docs.length+')</summary><div class="sw-fold-in">':'<section class="sw-card"><h2>Dokumente</h2>')+(docs.length?'<table><thead><tr><th>Datei</th><th>Art</th><th>Datum</th></tr></thead><tbody>'+docs.map(function(x){return '<tr><td><a href="#" data-file="'+E(x.pfad)+'">'+E(x.dateiname||'Datei')+'</a></td><td>'+E(SW.ART[x.art]||x.art)+'</td><td>'+SW.date(x.created_at)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="sw-muted">Noch keine Dokumente.</p>')+
+  h+=(CKM?'<details><summary>Vertrag und weitere Dokumente ('+docs.length+')</summary><div class="sw-fold-in">':'<section class="sw-card" id="docs"><h2>Dokumente</h2>')+(docs.length?'<table><thead><tr><th>Datei</th><th>Art</th><th>Datum</th></tr></thead><tbody>'+docs.map(function(x){return '<tr><td><a href="#" data-file="'+E(x.pfad)+'">'+E(x.dateiname||'Datei')+'</a></td><td>'+E(SW.ART[x.art]||x.art)+'</td><td>'+SW.date(x.created_at)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="sw-muted">Noch keine Dokumente.</p>')+
     '<div class="sw-row" style="margin-top:16px"><select id="up_art" style="flex:0 1 200px"><option value="vertrag">Vertrag</option><option value="abrechnung">Abrechnung</option><option value="sonstiges">Sonstiges</option></select><input id="up_more" type="file" accept="application/pdf,image/jpeg,image/png" multiple style="flex:1 1 240px"><button class="sw-btn ghost" id="upbtn">Hochladen</button></div><div id="uerr"></div>'+(CKM?'</div></details>':'</section>');
   /* Verlauf */
   var logH=log.length?'<table><tbody>'+log.map(function(l){return '<tr><td style="width:170px" class="sw-muted">'+SW.dateTime(l.created_at)+'</td><td>'+E(l.text)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="sw-muted">Noch keine Einträge.</p>';
@@ -354,6 +365,10 @@ async function renderAnlage(id,mode){
   var wsg=$('#ws_go');if(wsg)wsg.onclick=async function(){busy(this,true);try{if(nurCheck()){await SW.rest('profiles?id=eq.'+me.id,{method:'PATCH',body:{bereich:'beide'}});profile.bereich='beide';}location.hash='#/anlage/'+id;}catch(x){alertBox(x.message);busy(this,false);}};
 
   app.querySelectorAll('[data-file]').forEach(function(l){l.onclick=async function(e){e.preventDefault();try{window.open(await SW.fileUrl(l.dataset.file),'_blank','noopener');}catch(x){alertBox(x.message);}};});
+  var sg=$('#startgo');if(sg)sg.onclick=async function(){var fehlt=[];if(!a.daten_bestaetigt_at)fehlt.push('Daten der Anlage bestätigen');if(!hatVertrag)fehlt.push('Vertrag hochladen');if(!hasVm)fehlt.push('Vollmacht erteilen');
+    if(fehlt.length){$('#starterr').innerHTML=msg('err','Bitte zuerst: '+fehlt.join(', ')+'.');return;}
+    busy(this,true,'Wird gestartet …');try{await SW.rest('wechsel_auftraege',{method:'POST',body:{anlage_id:a.id}});renderAnlage(a.id,mode);}catch(x){$('#starterr').innerHTML=msg('err',x.message);busy(this,false);}};
+  document.querySelectorAll('.sw-jump').forEach(function(l){l.onclick=function(e){e.preventDefault();var t=document.getElementById(l.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth'});};});
   $('#upbtn').onclick=async function(){var b=this;busy(b,true,'Lädt …');try{var n=await uploadFiles(a,$('#up_more'),$('#up_art').value);if(!n)throw new Error('Bitte zuerst eine Datei auswählen.');renderAnlage(id);}catch(x){$('#uerr').innerHTML=msg('err',x.message);busy(b,false);}};
   var eb=$('#edit'); if(eb)eb.onclick=function(){$('#data').innerHTML='<form id="ef">'+formFields(a)+'<div id="eerr"></div><div class="sw-row" style="margin-top:12px"><button class="sw-btn" type="submit">Speichern</button><button class="sw-btn ghost" type="button" id="ecan">Abbrechen</button></div></form>';
     $('#ecan').onclick=function(){renderAnlage(id);};

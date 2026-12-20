@@ -16,13 +16,15 @@
     '.swc-box[hidden]{display:none!important}',
     '.swc-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 16px;background:#2D3750;border-bottom:1px solid rgba(255,255,255,.14)}',
     '.swc-kopf strong{display:block;font-size:16px}.swc-kopf small{display:block;color:#C4C4CC;font-size:12.5px;line-height:1.4;margin-top:2px}',
-    '.swc-zu{flex:0 0 auto;width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}',
+    '.swc-zu{flex:0 0 auto;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);color:#fff;font-size:24px;line-height:1;cursor:pointer}.swc-zu:hover{background:rgba(255,255,255,.22)}',
     '.swc-liste{flex:1 1 auto;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}',
     '.swc-m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}',
     '.swc-m.u{align-self:flex-end;background:#2F54EB;border-bottom-right-radius:4px}',
     '.swc-m.a{align-self:flex-start;background:#4A5776;border:1px solid rgba(255,255,255,.12);border-bottom-left-radius:4px}',
     '.swc-m a{color:#C9D4FF}',
     '.swc-tipps{display:flex;flex-wrap:wrap;gap:8px}.swc-tipps button{border:1px solid rgba(143,166,255,.45);background:rgba(47,84,235,.18);color:#E4E8FF;border-radius:999px;padding:7px 12px;font:500 13.5px Inter,system-ui,sans-serif;cursor:pointer;text-align:left}',
+    '.swc-fuss{padding:0 12px 9px;background:#2D3750;color:#9AA3B8;font-size:11.5px;text-align:center}.swc-fuss a{color:#9AA3B8}',
+    '.swc-liste{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}.swc-liste::-webkit-scrollbar{width:8px}.swc-liste::-webkit-scrollbar-track{background:transparent}.swc-liste::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:8px}',
     '.swc-form{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.14);background:#2D3750}',
     '.swc-form textarea{flex:1 1 auto;resize:none;min-height:44px;max-height:120px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#465372;color:#fff;font:15px/1.4 Inter,system-ui,sans-serif}',
     '.swc-form textarea::placeholder{color:#B8B8C2}',
@@ -36,14 +38,17 @@
 
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'swc-btn'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'swc-box');
-  btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg><span class="t">Fragen?</span>';
+  var ICON_AUF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg><span class="t">Fragen?</span>';
+  var ICON_ZU = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg><span class="t">Schließen</span>';
+  btn.innerHTML = ICON_AUF;
   btn.setAttribute('aria-label', 'Chat mit dem KI-Assistenten öffnen');
 
   var box = document.createElement('section');
   box.id = 'swc-box'; box.className = 'swc-box'; box.hidden = true; box.setAttribute('aria-label', 'KI-Assistent von SwitchWatt');
-  box.innerHTML = '<div class="swc-kopf"><div><strong>KI-Assistent von SwitchWatt</strong><small>Antworten erstellt eine KI, sie können Fehler enthalten. Bitte keine persönlichen Daten eingeben. Persönlich und verbindlich: <a href="mailto:' + MAIL + '" style="color:#C9D4FF">' + MAIL + '</a></small></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
+  box.innerHTML = '<div class="swc-kopf"><div><strong>KI-Assistent von SwitchWatt</strong><small>Allgemeine Fragen, schnelle Antworten</small></div><button type="button" class="swc-zu" aria-label="Chat schließen">×</button></div>' +
     '<div class="swc-liste" aria-live="polite"></div>' +
-    '<form class="swc-form"><label for="swc-in" style="position:absolute;left:-9999px">Ihre Frage</label><textarea id="swc-in" rows="1" maxlength="1000" placeholder="Ihre Frage …"></textarea><button type="submit" aria-label="Senden">Senden</button></form>';
+    '<form class="swc-form"><label for="swc-in" style="position:absolute;left:-9999px">Ihre Frage</label><textarea id="swc-in" rows="1" maxlength="1000" placeholder="Ihre Frage …"></textarea><button type="submit" aria-label="Senden">Senden</button></form>' +
+    '<div class="swc-fuss">Antworten von einer KI, ohne Gewähr. <a href="datenschutz.html">Datenschutz</a></div>';
   document.body.appendChild(btn); document.body.appendChild(box);
   var liste = box.querySelector('.swc-liste'), form = box.querySelector('form'), feld = box.querySelector('textarea'), senden = form.querySelector('button');
 
@@ -59,7 +64,7 @@
     if (rolle === 'user') d.textContent = text; else d.innerHTML = format(text);
     liste.appendChild(d); liste.scrollTop = liste.scrollHeight; return d;
   }
-  var TIPPS = ['Was kostet der Wechsel?', 'Wie funktioniert der Abrechnungs-Check?', 'Was ist die Marktprämie?', 'Was passiert bei negativen Strompreisen?'];
+  var TIPPS = ['Wie läuft ein Wechsel ab?', 'Wie funktioniert der Abrechnungs-Check?', 'Was ist die Marktprämie?', 'Was passiert bei negativen Strompreisen?'];
   function start() {
     liste.innerHTML = '';
     zeige('assistant', 'Guten Tag! Ich beantworte allgemeine Fragen zu SwitchWatt und zur Direktvermarktung. Ihren konkreten Vertrag oder Ihre Abrechnung sieht sich gern unser Team an.');
@@ -82,18 +87,21 @@
       .then(function (d) {
         var a = (d && d.antwort) || 'Das hat gerade nicht geklappt. Schreiben Sie uns gern an ' + MAIL + '.';
         warte.innerHTML = format(a);
-        if (d && d.ok && !d.pause) { verlauf.push({ role: 'assistant', content: a }); speichern(); } else verlauf.pop();
+        if (d && d.ok && !d.pause) { verlauf.push({ role: 'assistant', content: a, sig: d.sig || '' }); speichern(); } else { verlauf.pop(); speichern(); }
       })
       .catch(function () { warte.innerHTML = format('Das hat gerade nicht geklappt. Schreiben Sie uns gern an ' + MAIL + '.'); verlauf.pop(); speichern(); })
       .then(function () { laeuft = false; senden.disabled = false; liste.scrollTop = liste.scrollHeight; feld.focus(); });
   }
   function auf(offen) {
     box.hidden = !offen; btn.setAttribute('aria-expanded', offen ? 'true' : 'false');
+    btn.innerHTML = offen ? ICON_ZU : ICON_AUF; btn.setAttribute('aria-label', offen ? 'Chat schließen' : 'Chat mit dem KI-Assistenten öffnen');
     if (offen) { if (!liste.childNodes.length) start(); setTimeout(function () { feld.focus(); }, 50); }
   }
   btn.onclick = function () { auf(box.hidden); };
   box.querySelector('.swc-zu').onclick = function () { auf(false); btn.focus(); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { auf(false); btn.focus(); } });
+  // Klick neben das Fenster schließt es (nicht auf dem Handy, dort füllt es fast den Bildschirm)
+  document.addEventListener('mousedown', function (e) { if (box.hidden || window.innerWidth <= 520) return; if (!box.contains(e.target) && !btn.contains(e.target)) auf(false); });
   form.onsubmit = function (e) { e.preventDefault(); var t = feld.value; feld.value = ''; feld.style.height = ''; frage(t); };
   feld.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.onsubmit(e); } });
   feld.addEventListener('input', function () { feld.style.height = 'auto'; feld.style.height = Math.min(120, feld.scrollHeight) + 'px'; });

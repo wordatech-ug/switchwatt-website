@@ -17,7 +17,7 @@
 <main class="sw-wrap" id="app"><p class="sw-muted" style="margin-top:40px">Wird geladen …</p></main>
 <footer style="border-top:1px solid rgba(255,255,255,.16);padding:20px;text-align:center;font-size:13px;color:#B8B8C2"><a href="agb.html" style="color:#C4C4CC">AGB</a> · <a href="impressum.html#kontakt" style="color:#C4C4CC">Kontakt</a> · <a href="impressum.html" style="color:#C4C4CC">Impressum</a> · <a href="datenschutz.html" style="color:#C4C4CC">Datenschutz</a></footer>
 <div id="modal"></div>
-<script src="sw-api.js?v=34"></script>
+<script src="sw-api.js?v=35"></script>
 <script>
 (function(){
 var app=document.getElementById('app'),nav=document.getElementById('topnav'),modal=document.getElementById('modal');
@@ -172,6 +172,7 @@ var FIELDS=[
  ['standort','Standort der Anlage','text','Straße, PLZ Ort'],
  ['kwp','Leistung in kWp','number',''],
  ['einspeiseart','Wie speist die Anlage ein?','select',[['','Weiß ich nicht (wir nehmen das Register)'],['voll','Volleinspeisung'],['ueberschuss','Überschuss, Rest wird selbst verbraucht'],['speicher','Überschuss, mit Batteriespeicher'],['dritte','Lieferung an Dritte (z. B. Mieter, Nachbarbetrieb)'],['dritte_speicher','Lieferung an Dritte, mit Batteriespeicher']],false,'Wichtig für den Abrechnungs-Check: Bei Teileinspeisung schwankt die Einspeisung auch mit dem Verbrauch.'],
+ ['voll_ab','Volleinspeisung beim Netzbetreiber gemeldet ab','date','',false,'Nur bei Volleinspeisung: ab diesem Tag zahlt der Netzbetreiber den höheren Satz (Mitteilung bis 30.11. für das Folgejahr). Leer lassen, wenn von Anfang an gemeldet.'],
  ['datenlogger','Welcher Datenlogger steuert die Anlage?','select',[['','Weiß ich nicht'],['bluelog','meteocontrol blue\'Log'],['sma','SMA Data Manager / Cluster Controller'],['solarlog','Solar-Log'],['dv_box','Steuerbox des aktuellen Direktvermarkters'],['sonstiges','Anderer Datenlogger']],false,'Wichtig für den Wechsel: Manche Direktvermarkter können einen vorhandenen Datenlogger einbinden. Dann brauchen Sie keine neue Steuerbox.'],
  ['mastr','MaStR-Nummer der Einheit','text','SEE…',false,'Beginnt mit SEE. Wenn Sie sie nicht kennen: unten auf „Im Register nachsehen“ klicken.'],
  ['malo','Marktlokations-ID','text','11-stellig',false,'11 Ziffern, steht auf Ihrer Gutschrift oder der Abrechnung des Netzbetreibers.'],

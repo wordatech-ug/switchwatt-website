@@ -228,7 +228,7 @@
   SW.VOLLMACHT_VERSION = '2026-11-24';
   // Fassungen, die weiter gelten (24.11.: nur Klarstellung „GbR oder eGbR“)
   SW.VOLLMACHT_GUELTIG = ['2026-11-23', '2026-11-24'];
-  SW.AGB_VERSION = '23.11.2026';
+  SW.AGB_VERSION = '20.12.2026';
   SW.vmFassung = function (v) {
     var m = /^(test-)?(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
     if (!m) return 'Fassung ' + (v || '');

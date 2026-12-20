@@ -17,7 +17,7 @@
 <main class="sw-wrap" id="app"><p class="sw-muted" style="margin-top:40px">Wird geladen …</p></main>
 <footer style="border-top:1px solid rgba(255,255,255,.16);padding:20px;text-align:center;font-size:13px;color:#B8B8C2"><a href="agb.html" style="color:#C4C4CC">AGB</a> · <a href="impressum.html#kontakt" style="color:#C4C4CC">Kontakt</a> · <a href="impressum.html" style="color:#C4C4CC">Impressum</a> · <a href="datenschutz.html" style="color:#C4C4CC">Datenschutz</a></footer>
 <div id="modal"></div>
-<script src="sw-api.js?v=36"></script>
+<script src="sw-api.js?v=37"></script>
 <script>
 (function(){
 var app=document.getElementById('app'),nav=document.getElementById('topnav'),modal=document.getElementById('modal');
@@ -332,7 +332,7 @@ async function renderAnlage(id,mode){
       pk(!!a.daten_bestaetigt_at,'Daten der Anlage bestätigt',needReview?'<a href="#review" class="sw-jump">jetzt prüfen</a>':'')+
       pk(hatVertrag,'Vertrag mit dem Direktvermarkter hochgeladen','<a href="#docs" class="sw-jump">jetzt hochladen</a>')+
       pk(hasVm,'Vollmacht erteilt','<a href="#/">jetzt erteilen</a>')+
-      '<button class="sw-btn" id="startgo" style="margin-top:14px">Vergleich starten</button><div class="sw-hint" style="margin-top:6px">Kostenlos. Die Wechselpauschale zahlen Sie erst, wenn Sie ein Angebot freigeben.</div><div id="starterr"></div></section>';
+      '<button class="sw-btn" id="startgo" style="margin-top:14px">Vergleich starten</button><div class="sw-hint" style="margin-top:6px">Mit dem Klick erteilen Sie uns den Auftrag zu unseren <a href="agb.html" target="_blank">AGB</a> (Stand '+SW.AGB_VERSION+'). Finden wir kein besseres Angebot, kostet Sie das nichts.</div><div id="starterr"></div></section>';
   } else if(a.auftrag_at){
     h+='<section class="sw-card"><h2>✓ Auftrag erteilt am '+SW.date(a.auftrag_at)+'</h2><ol class="sw-muted" style="margin:0;padding-left:20px;line-height:1.9"><li>Wir prüfen Ihren Vertrag'+(a.status==='in_pruefung'?' <span style="color:#8FA6FF">· läuft</span>':'')+'</li><li>Wir holen Angebote ein · meist zwei bis drei Wochen</li><li>Sie wählen ein Angebot und geben es frei</li></ol></section>';
   } else {
@@ -367,7 +367,7 @@ async function renderAnlage(id,mode){
   app.querySelectorAll('[data-file]').forEach(function(l){l.onclick=async function(e){e.preventDefault();try{window.open(await SW.fileUrl(l.dataset.file),'_blank','noopener');}catch(x){alertBox(x.message);}};});
   var sg=$('#startgo');if(sg)sg.onclick=async function(){var fehlt=[];if(!a.daten_bestaetigt_at)fehlt.push('Daten der Anlage bestätigen');if(!hatVertrag)fehlt.push('Vertrag hochladen');if(!hasVm)fehlt.push('Vollmacht erteilen');
     if(fehlt.length){$('#starterr').innerHTML=msg('err','Bitte zuerst: '+fehlt.join(', ')+'.');return;}
-    busy(this,true,'Wird gestartet …');try{await SW.rest('wechsel_auftraege',{method:'POST',body:{anlage_id:a.id}});renderAnlage(a.id,mode);}catch(x){$('#starterr').innerHTML=msg('err',x.message);busy(this,false);}};
+    busy(this,true,'Wird gestartet …');try{await SW.rest('wechsel_auftraege',{method:'POST',body:{anlage_id:a.id,agb_version:SW.AGB_VERSION}});renderAnlage(a.id,mode);}catch(x){$('#starterr').innerHTML=msg('err',x.message);busy(this,false);}};
   document.querySelectorAll('.sw-jump').forEach(function(l){l.onclick=function(e){e.preventDefault();var t=document.getElementById(l.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth'});};});
   $('#upbtn').onclick=async function(){var b=this;busy(b,true,'Lädt …');try{var n=await uploadFiles(a,$('#up_more'),$('#up_art').value);if(!n)throw new Error('Bitte zuerst eine Datei auswählen.');renderAnlage(id);}catch(x){$('#uerr').innerHTML=msg('err',x.message);busy(b,false);}};
   var eb=$('#edit'); if(eb)eb.onclick=function(){$('#data').innerHTML='<form id="ef">'+formFields(a)+'<div id="eerr"></div><div class="sw-row" style="margin-top:12px"><button class="sw-btn" type="submit">Speichern</button><button class="sw-btn ghost" type="button" id="ecan">Abbrechen</button></div></form>';

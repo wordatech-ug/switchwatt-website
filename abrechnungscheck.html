@@ -12,7 +12,7 @@
 <meta property="og:description" content="Gutschrift des Direktvermarkters und Marktprämie automatisch prüfen lassen, inklusive negativer Strompreise nach § 51 EEG.">
 <meta property="og:image" content="https://www.switchwatt.de/hero-poster.jpg">
 <meta property="og:locale" content="de_DE">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#3B4761">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232F54EB'/%3E%3Cpath d='M34 17.5A12 12 0 1 0 36 26' fill='none' stroke='%23fff' stroke-width='3.8' stroke-linecap='round'/%3E%3Cpath d='M36.5 10.5v7.5H29' fill='none' stroke='%23fff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25.5 15.5l-6 10h5l-2 7.5 7.5-10.5h-5l2.5-7z' fill='%23fff'/%3E%3C/svg%3E">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Service","name":"Abrechnungs-Check für PV-Anlagen in der Direktvermarktung","serviceType":"Prüfung von Gutschriften des Direktvermarkters und der Marktprämie","provider":{"@type":"Organization","name":"SwitchWatt","url":"https://www.switchwatt.de/"},"areaServed":"DE","url":"https://www.switchwatt.de/abrechnungscheck.html"},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -29,10 +29,10 @@
 @font-face{font-family:'Inter Display';src:url(fonts/InterDisplay-SemiBold.woff) format('woff');font-weight:500 700;font-display:swap}
 @font-face{font-family:'Outfit Logo';src:url(fonts/Outfit-SemiBold-Logo.woff2) format('woff2');font-weight:400 700;font-display:block}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;line-height:1.5;overflow-x:clip}
+body{margin:0;background:#3B4761;color:#fff;font-family:Inter,system-ui,sans-serif;line-height:1.5;overflow-x:clip}
 a{color:#8FA6FF}a:hover{color:#B7C6FF}
 .nav{position:sticky;top:16px;z-index:10;max-width:1080px;margin:16px auto 0;padding:0 16px}
-.nav>div{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(12,12,16,.82);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px 10px 10px 18px;backdrop-filter:blur(12px)}
+.nav>div{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(12,12,16,.82);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:10px 10px 10px 18px;backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:'Outfit Logo','Inter Display',Inter,sans-serif;font-weight:600;font-size:23px;letter-spacing:-.4px}
 .navr{display:flex;align-items:center;gap:4px}
 .navr a{padding:10px 14px;border-radius:10px;color:#E4E4E7;text-decoration:none;font-size:15px;font-weight:500}
@@ -42,46 +42,46 @@ main{max-width:1080px;margin:0 auto;padding:0 24px 80px}
 .hero:before{content:"";position:absolute;left:50%;top:-40px;width:900px;height:500px;margin-left:-450px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,84,235,.35),rgba(47,84,235,0));z-index:-1}
 .kicker{display:inline-block;font-size:13px;font-weight:600;color:#C9D4FF;background:rgba(47,84,235,.18);border:1px solid rgba(143,166,255,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
 h1{font-family:'Inter Display',Inter,sans-serif;font-weight:600;font-size:clamp(34px,5.5vw,60px);line-height:1.05;letter-spacing:-1.4px;margin:0 auto 16px;max-width:820px}
-.lead{color:#A1A1AA;font-size:18px;max-width:640px;margin:0 auto}
+.lead{color:#C4C4CC;font-size:18px;max-width:640px;margin:0 auto}
 .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}
-.card{background:#0A0A0D;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:28px}
+.card{background:#465372;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:28px}
 .card.res{border-color:rgba(143,166,255,.3)}
 h2{font-family:'Inter Display',Inter,sans-serif;font-weight:600;font-size:22px;letter-spacing:-.3px;margin:0 0 18px}
 label{display:block;font-size:14px;font-weight:500;color:#D4D4D8;margin:0 0 6px}
-.hint{font-size:13px;color:#71717A;margin-top:5px}
+.hint{font-size:13px;color:#B8B8C2;margin-top:5px}
 .f{margin-bottom:18px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-input[type=number]{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#000;color:#fff;padding:0 14px;font:inherit;font-size:17px}
+input[type=number]{width:100%;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#3B4761;color:#fff;padding:0 14px;font:inherit;font-size:17px}
 input:focus{outline:2px solid #8FA6FF;outline-offset:1px}
-.unit{position:relative}.unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#71717A;font-size:14px;pointer-events:none}
+.unit{position:relative}.unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#B8B8C2;font-size:14px;pointer-events:none}
 .unit input{padding-right:70px}
 .seg{display:flex;gap:8px}
-.seg button{flex:1;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.seg button{flex:1;min-height:50px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:#2F54EB;border-color:#8FA6FF}
 .big{font-family:'Inter Display',Inter,sans-serif;font-size:44px;font-weight:600;letter-spacing:-1px;line-height:1}
-.sub{color:#A1A1AA;font-size:15px;margin:6px 0 20px}
-.lamps{display:inline-flex;gap:8px;padding:8px 10px;border-radius:999px;background:#000;border:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.sub{color:#C4C4CC;font-size:15px;margin:6px 0 20px}
+.lamps{display:inline-flex;gap:8px;padding:8px 10px;border-radius:999px;background:#3B4761;border:1px solid rgba(255,255,255,.16);margin-bottom:12px}
 .lamps i{width:16px;height:16px;border-radius:50%;background:#27272A;display:block}
 .verdict{font-family:'Inter Display',Inter,sans-serif;font-size:21px;font-weight:600;margin:0 0 6px}
 .bar{height:10px;border-radius:999px;background:linear-gradient(90deg,#22C55E 0%,#22C55E 25%,#F5B70A 45%,#F04438 75%);position:relative;margin:18px 0 6px}
 .bar b{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.6);transform:translateX(-2px);transition:left .3s}
-.scale{display:flex;justify-content:space-between;font-size:12px;color:#71717A}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:#B8B8C2}
 .diff{margin-top:20px;padding:16px;border-radius:14px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);font-size:15px;color:#D4D4D8}
 .btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:20px;border-radius:12px;background:#2F54EB;color:#fff;font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 8px 32px rgba(47,84,235,.4)}
 .btn:hover{background:#4466F0;color:#fff}
-.small{font-size:12px;color:#71717A;margin-top:14px}
+.small{font-size:12px;color:#B8B8C2;margin-top:14px}
 .info{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
 .info h3{font-family:'Inter Display',Inter,sans-serif;font-size:18px;font-weight:600;margin:0 0 8px}
-.info p{color:#A1A1AA;font-size:15px;margin:0}
-footer{border-top:1px solid rgba(255,255,255,.08);padding:28px 24px;text-align:center;font-size:13px;color:#71717A}
-footer a{color:#A1A1AA}
+.info p{color:#C4C4CC;font-size:15px;margin:0}
+footer{border-top:1px solid rgba(255,255,255,.16);padding:28px 24px;text-align:center;font-size:13px;color:#B8B8C2}
+footer a{color:#C4C4CC}
 @media (max-width:860px){.grid,.info{grid-template-columns:1fr}.card.res{position:static}}
 @media (max-width:700px){.navr .hide{display:none}.nav>div{padding:8px 8px 8px 12px}.brand{font-size:18px}.navr a{padding:10px 8px;font-size:14px}.navr a.cta{padding:10px 14px}main{padding:0 14px 60px}.hero{padding:56px 0 26px}.card{padding:20px}.big{font-size:38px}.row2{grid-template-columns:1fr}}
 details[open] .sw-plus{transform:rotate(45deg)}summary{list-style:none}summary::-webkit-details-marker{display:none}
 </style>
 <style>
 .chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.chk li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);color:#D4D4D8}
+.chk li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);color:#D4D4D8}
 .chk li.g{background:rgba(245,183,10,.10)}.chk li b{color:#fff}
 .chk li span{flex:0 0 20px}
 .chk.res li:not(.g):not(.i) span{color:#22C55E;font-weight:700}
@@ -90,7 +90,7 @@ details[open] .sw-plus{transform:rotate(45deg)}summary{list-style:none}summary::
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
 .cards .card{padding:20px}
 .cards h3{font-family:'Inter Display',Inter,sans-serif;font-size:17px;font-weight:600;margin:0 0 6px}
-.cards p{color:#A1A1AA;font-size:14px;margin:0}
+.cards p{color:#C4C4CC;font-size:14px;margin:0}
 .neg{margin-top:60px;border-color:rgba(143,166,255,.3)}
 .neg p{color:#D4D4D8;font-size:16px;margin:0 0 10px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
@@ -132,7 +132,7 @@ h2.sec{font-size:clamp(26px,3.5vw,36px);margin:70px 0 0;text-align:center}
 </section>
 
 <section class="card res">
-<p style="margin:0 0 12px;font-size:13px;color:#71717A">Beispiel nach einer echten Prüfung, Zahlen verändert</p>
+<p style="margin:0 0 12px;font-size:13px;color:#B8B8C2">Beispiel nach einer echten Prüfung, Zahlen verändert</p>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 style="margin:0">⚠️ Mai 2026</h2><span class="tag">Bitte ansehen</span></div>
 <ul class="chk res">
 <li><span>✓</span><div>Einspeisung stimmt überein: 59.513 kWh</div></li>
@@ -155,35 +155,35 @@ h2.sec{font-size:clamp(26px,3.5vw,36px);margin:70px 0 0;text-align:center}
 
 <h2 class="sec" id="ablauf">So läuft es</h2>
 <div class="steps">
-<div class="card"><span class="n">1</span><h3 style="margin:0 0 6px;font-size:17px">Anlage anlegen</h3><p style="color:#A1A1AA;margin:0;font-size:15px">Einmal mit Vertrag oder Gutschrift. Wir lesen die Daten aus und gleichen sie mit dem Marktstammdatenregister ab.</p></div>
-<div class="card"><span class="n">2</span><h3 style="margin:0 0 6px;font-size:17px">Monatlich hochladen</h3><p style="color:#A1A1AA;margin:0;font-size:15px">Gutschrift des Direktvermarkters und Abrechnung des Netzbetreibers, als PDF oder Handyfoto. Empfohlen, aber freiwillig: ein Export aus Ihrem Monitoring.</p></div>
-<div class="card"><span class="n">3</span><h3 style="margin:0 0 6px;font-size:17px">Ergebnis ansehen</h3><p style="color:#A1A1AA;margin:0;font-size:15px">Grün, gelb oder rot, mit Begründung und den Beträgen, um die es geht.</p></div>
+<div class="card"><span class="n">1</span><h3 style="margin:0 0 6px;font-size:17px">Anlage anlegen</h3><p style="color:#C4C4CC;margin:0;font-size:15px">Einmal mit Vertrag oder Gutschrift. Wir lesen die Daten aus und gleichen sie mit dem Marktstammdatenregister ab.</p></div>
+<div class="card"><span class="n">2</span><h3 style="margin:0 0 6px;font-size:17px">Monatlich hochladen</h3><p style="color:#C4C4CC;margin:0;font-size:15px">Gutschrift des Direktvermarkters und Abrechnung des Netzbetreibers, als PDF oder Handyfoto. Empfohlen, aber freiwillig: ein Export aus Ihrem Monitoring.</p></div>
+<div class="card"><span class="n">3</span><h3 style="margin:0 0 6px;font-size:17px">Ergebnis ansehen</h3><p style="color:#C4C4CC;margin:0;font-size:15px">Grün, gelb oder rot, mit Begründung und den Beträgen, um die es geht.</p></div>
 </div>
 
 
 
 <h2 class="sec" id="faq">Häufige Fragen</h2>
 <div style="display:flex;flex-direction:column;gap:12px">
-<details style="border-radius: 14px; background: #0A0A0D; border: 1px solid rgba(255,255,255,0.08); padding: 0 22px">
+<details style="border-radius: 14px; background: #465372; border: 1px solid rgba(255,255,255,0.16); padding: 0 22px">
 <summary style="min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; font-size: 17px; font-weight: 600">Was prüft der Abrechnungs-Check?<span class="sw-plus" aria-hidden="true" style="font-size: 24px; color: #8FA6FF; transition: transform .2s">+</span></summary>
-<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #A1A1AA">Mengen, Marktwert, Marktprämie, die Kosten des Direktvermarkters, die Umsatzsteuer, die Regeln bei negativen Strompreisen und Abregelungen. Außerdem vergleichen wir Ihren Ertrag mit der gemessenen Sonneneinstrahlung des Deutschen Wetterdienstes an Ihrem Standort.</p>
+<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #C4C4CC">Mengen, Marktwert, Marktprämie, die Kosten des Direktvermarkters, die Umsatzsteuer, die Regeln bei negativen Strompreisen und Abregelungen. Außerdem vergleichen wir Ihren Ertrag mit der gemessenen Sonneneinstrahlung des Deutschen Wetterdienstes an Ihrem Standort.</p>
 </details>
-<details style="border-radius: 14px; background: #0A0A0D; border: 1px solid rgba(255,255,255,0.08); padding: 0 22px">
+<details style="border-radius: 14px; background: #465372; border: 1px solid rgba(255,255,255,0.16); padding: 0 22px">
 <summary style="min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; font-size: 17px; font-weight: 600">Welche Unterlagen brauche ich?<span class="sw-plus" aria-hidden="true" style="font-size: 24px; color: #8FA6FF; transition: transform .2s">+</span></summary>
-<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #A1A1AA">Jeden Monat die Gutschrift Ihres Direktvermarkters und die Abrechnung der Marktprämie von Ihrem Netzbetreiber. Ein PDF oder ein Handyfoto reicht. Kommt eine Korrektur, legen Sie sie einfach dazu. Freiwillig, aber empfohlen: ein Export aus Ihrem Monitoring (zum Beispiel SMA, Solar-Log, meteocontrol oder Fronius) als PDF, CSV oder Excel. Damit vergleichen wir die tatsächlich erzeugte Strommenge mit der abgerechneten, das ist genauer als der Abgleich mit dem Wetter. Ohne Export prüfen wir alles andere genauso.</p>
+<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #C4C4CC">Jeden Monat die Gutschrift Ihres Direktvermarkters und die Abrechnung der Marktprämie von Ihrem Netzbetreiber. Ein PDF oder ein Handyfoto reicht. Kommt eine Korrektur, legen Sie sie einfach dazu. Freiwillig, aber empfohlen: ein Export aus Ihrem Monitoring (zum Beispiel SMA, Solar-Log, meteocontrol oder Fronius) als PDF, CSV oder Excel. Damit vergleichen wir die tatsächlich erzeugte Strommenge mit der abgerechneten, das ist genauer als der Abgleich mit dem Wetter. Ohne Export prüfen wir alles andere genauso.</p>
 </details>
-<details style="border-radius: 14px; background: #0A0A0D; border: 1px solid rgba(255,255,255,0.08); padding: 0 22px">
+<details style="border-radius: 14px; background: #465372; border: 1px solid rgba(255,255,255,0.16); padding: 0 22px">
 <summary style="min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; font-size: 17px; font-weight: 600">Was kostet der Abrechnungs-Check?<span class="sw-plus" aria-hidden="true" style="font-size: 24px; color: #8FA6FF; transition: transform .2s">+</span></summary>
-<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #A1A1AA">Pro Anlage und abhängig von der Größe: bis 250 kWp 29 €, bis 500 kWp 39 €, darüber 49 € im Monat. Im Jahresabo 10 % günstiger, ab der dritten Anlage weitere 10 % Mengenrabatt. Alle Preise netto zzgl. Umsatzsteuer, nur für Unternehmer. Das Monatsabo ist monatlich, das Jahresabo jährlich kündbar.</p>
+<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #C4C4CC">Pro Anlage und abhängig von der Größe: bis 250 kWp 29 €, bis 500 kWp 39 €, darüber 49 € im Monat. Im Jahresabo 10 % günstiger, ab der dritten Anlage weitere 10 % Mengenrabatt. Alle Preise netto zzgl. Umsatzsteuer, nur für Unternehmer. Das Monatsabo ist monatlich, das Jahresabo jährlich kündbar.</p>
 </details>
-<details style="border-radius: 14px; background: #0A0A0D; border: 1px solid rgba(255,255,255,0.08); padding: 0 22px">
+<details style="border-radius: 14px; background: #465372; border: 1px solid rgba(255,255,255,0.16); padding: 0 22px">
 <summary style="min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; font-size: 17px; font-weight: 600">Ist das eine Rechts- oder Steuerberatung?<span class="sw-plus" aria-hidden="true" style="font-size: 24px; color: #8FA6FF; transition: transform .2s">+</span></summary>
-<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #A1A1AA">Nein. Der Check ist eine automatische Plausibilitätsprüfung Ihrer Abrechnungen. Wir zeigen, was auffällt, und schlagen einen nächsten Schritt vor. Steuerfragen klären Sie mit Ihrem Steuerberater, und was Sie unternehmen, entscheiden Sie selbst.</p>
+<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #C4C4CC">Nein. Der Check ist eine automatische Plausibilitätsprüfung Ihrer Abrechnungen. Wir zeigen, was auffällt, und schlagen einen nächsten Schritt vor. Steuerfragen klären Sie mit Ihrem Steuerberater, und was Sie unternehmen, entscheiden Sie selbst.</p>
 </details>
 </div>
 
 <div class="cta2">
-<p style="color:#A1A1AA;margin:0 0 4px">Ab 29 € im Monat pro Anlage, zzgl. USt. Monatsabo monatlich kündbar.</p>
+<p style="color:#C4C4CC;margin:0 0 4px">Ab 29 € im Monat pro Anlage, zzgl. USt. Monatsabo monatlich kündbar.</p>
 <a class="btn" href="portal.html?bereich=check">Konto anlegen und Abrechnung prüfen</a>
 </div>
 </main>

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="sw-portal.css?v=32">
 <style>
 #app.sw-wrap{max-width:1200px}
-.kc{border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:18px 20px;margin-top:16px;background:rgba(255,255,255,.05)}.kc-name{font-size:18px}
+.kc{border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:18px 20px;margin-top:16px;background:rgba(255,255,255,.05)}.kc-name{font-size:18px}.kt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:0 0 22px}.kt{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:16px 18px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}.kt:hover,.kt:focus-visible{border-color:#8FA6FF}.kt.on{border-color:#8FA6FF;background:rgba(143,166,255,.14)}.kt-n{font-size:17px;font-weight:600}.kt-f{font-size:13px}
 .kc-top{display:grid;grid-template-columns:minmax(200px,1.2fr) repeat(3,minmax(150px,1fr));gap:16px;align-items:start}
 .kc-l{font-size:12px;color:#C4C4CC;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
 .kc-v{font-size:15px;line-height:1.45}
@@ -54,7 +54,7 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
 document.addEventListener('click',async function(ev){var b=ev.target.closest&&ev.target.closest('[data-wsneu]');if(!b)return;var p=b.getAttribute('data-wsneu').split('|');b.disabled=true;b.textContent='Prüft …';var r=await SW.fn('pruefen',{anlage_id:p[0],monat:p[1]});if(r&&r.ok){b.textContent='Fertig: '+r.status;setTimeout(function(){location.reload();},1200);}else{b.disabled=false;b.textContent=r&&r.warteschlange?'Noch nicht möglich':'Fehler';}});
 
 (function(){
-var app=document.getElementById('app'),nav=document.getElementById('topnav'),E=SW.esc,me=null,ME={},users={},zeigeZu=false,kFilter=null,TODO_N={};
+var app=document.getElementById('app'),nav=document.getElementById('topnav'),E=SW.esc,me=null,ME={},users={},zeigeZu=false,kFilter=null,TODO_N={},TODO_P={},TODO_F={};
 function msg(t,x){return '<div class="sw-msg '+t+'">'+E(x)+'</div>';}
 function $(s){return app.querySelector(s);}
 var OPEN=['neu','in_pruefung','angebote','freigegeben'];
@@ -149,7 +149,7 @@ function aufgabenHtml(an,users,vm,WS,AE,KA){
   AE.forEach(function(x){if(!x.bis||x.bis>heute)aus[x.schluessel]=x;});
   var L=[],tage=function(d){return d?Math.floor((Date.now()-new Date(d).getTime())/864e5):null;};
   var cur=null,GR={anfrage:'w',frist:'w',freigabe:'w',angebote:'w',uebergeben:'w',wartet:'w',nachfassen:'w',fristfehlt:'w',startfehlt:'w',vertragfehlt:'w',daten:'k',kontakt:'k',check:'c',ws:'c'};
-  var add=function(k,prio,text,link,wer,info){if(!aus[k])var g=GR[k.split(':')[0]]||'k';info=info||'';if(g==='w'&&!/kündigen bis|Frist offen|Kündigungsfrist/.test(info+text))info=(cur?'kündigen bis '+SW.date(cur):'Frist offen')+(info?' · '+info:'');var om=String(wer||'').match(/#\/k\/([0-9a-f-]{36})/),ow=om?om[1]:null;if(!g||(kFilter&&ow!==kFilter))return;if(ow)TODO_N[ow]=(TODO_N[ow]||0)+1;L.push({k:k,p:prio,t:text,l:link,w:wer,i:info,g:g,f:cur,o:ow});};
+  var add=function(k,prio,text,link,wer,info){if(!aus[k])var g=GR[k.split(':')[0]]||'k';info=info||'';if(g==='w'&&!/kündigen bis|Frist offen|Kündigungsfrist/.test(info+text))info=(cur?'kündigen bis '+SW.date(cur):'Frist offen')+(info?' · '+info:'');var om=String(wer||'').match(/#\/k\/([0-9a-f-]{36})/),ow=om?om[1]:null;if(!g)return;if(ow){TODO_N[ow]=(TODO_N[ow]||0)+1;TODO_P[ow]=TODO_P[ow]==null?prio:Math.min(TODO_P[ow],prio);if(cur&&(!TODO_F[ow]||cur<TODO_F[ow]))TODO_F[ow]=cur;}if(kFilter&&ow!==kFilter)return;L.push({k:k,p:prio,t:text,l:link,w:wer,i:info,g:g,f:cur,o:ow});};
   an.forEach(function(a){var u=users[a.owner]||{};if(u.geschlossen_at||u._arch)return;cur=a.kuendigung_bis||null;var wer='<a href="#/k/'+a.owner+'">'+E(u.name||u.email||'?')+'</a>',lk='<a href="#/a/'+a.id+'">'+E(a.name)+'</a>';
     var v=vm[a.owner],hatVm=v&&(!v.anlagen||!v.anlagen.length||v.anlagen.indexOf(a.id)>=0),ang=SW.arr(a.angebote).filter(function(o){return o.sichtbar;}),entw=SW.arr(a.angebote).filter(function(o){return !o.sichtbar;}).length,fg=SW.arr(a.freigaben),d=SW.daysUntil(a.kuendigung_bis),offen=OPEN.indexOf(a.status)>=0;
     var fristP=d==null?4:d<=14?1:d<=30?2:d<=60?3:4;
@@ -192,7 +192,7 @@ async function renderList(){
   function aboTxt(o){var l=abo[o]||[];if(!l.length)return '<span class="sw-muted">–</span>';return l.map(function(x){return '<strong>Check '+String(x.klasse||'').toUpperCase()+'</strong> · '+SW.num(aboPreis(x),2)+' € '+(x.intervall==='year'?'/ Jahr':'/ Monat')+(x.livemode===false?' <span class="sw-badge" style="--c:#B8B8C2">Test</span>':'')+'<br><span class="sw-muted" style="font-size:13px">'+(x.kuendigung_zum?'gekündigt zum '+SW.date(x.kuendigung_zum):'verlängert sich am '+SW.date(x.laeuft_bis))+'</span>';}).join('<br>');}
   if(!zeigeZu)an=an.filter(function(a){var u=users[a.owner];return !(u&&(u.geschlossen_at||u._arch));});
   var kunden=r[1].filter(function(p){return p.rolle!=='admin'&&(zeigeZu||!(p.geschlossen_at||p._arch));});
-  var alleK=kunden.slice();if(kFilter&&!kunden.some(function(p){return p.id===kFilter;}))kFilter=null;if(kFilter){kunden=kunden.filter(function(p){return p.id===kFilter;});an=an.filter(function(a){return a.owner===kFilter;});}TODO_N={};
+  var anAll=an,alleK=kunden.slice();if(kFilter&&!kunden.some(function(p){return p.id===kFilter;}))kFilter=null;if(kFilter){kunden=kunden.filter(function(p){return p.id===kFilter;});an=an.filter(function(a){return a.owner===kFilter;});}TODO_N={};TODO_P={};TODO_F={};
   var team=r[1].filter(function(p){return p.rolle==='admin';});
   var SA=!!ME.superadmin, akt=kunden.filter(function(p){return !p.geschlossen_at&&!p._arch;});
   var anOf={};an.forEach(function(a){(anOf[a.owner]=anOf[a.owner]||[]).push(a);});
@@ -200,17 +200,17 @@ async function renderList(){
   var jahr=aboL.reduce(function(t,x){return t+aboJahr(x);},0), kwp=an.reduce(function(t,a){return t+(Number(a.kwp)||0);},0);
   var wechsel=function(a){var v=vm[a.owner];return !!(v&&(!v.anlagen||!v.anlagen.length||v.anlagen.indexOf(a.id)>=0));};
   var offenW=an.filter(function(a){return OPEN.indexOf(a.status)>=0&&wechsel(a);}).length;
+  var todoH=aufgabenHtml(anAll,users,vm,r[6]||[],r[7]||[],r[8]||[]);
   var kname=function(p){return p.firma||p.name||p.email;};
   var h='<div class="sw-row" style="justify-content:space-between;align-items:center"><h1>Übersicht</h1>'+(SA?'<button class="sw-btn ghost small" data-sich="" title="Alle Daten und Dateien als ZIP herunterladen, z. B. in OneDrive „11 SwitchWatt“ ablegen">Datensicherung herunterladen</button>':'')+'</div>'+
-    '<div class="sw-row" style="gap:8px;margin:-6px 0 16px;flex-wrap:wrap">'+[{id:'',n:'Alle Kunden'}].concat(alleK.map(function(p){return {id:p.id,n:kname(p)};})).map(function(c){var on=(kFilter||'')===c.id;return '<button class="sw-btn '+(on?'':'ghost ')+'small" data-kf="'+c.id+'" aria-pressed="'+on+'">'+E(c.n)+'</button>';}).join('')+(zu?'<label class="sw-check" style="margin:0 0 0 8px"><input type="checkbox" id="zz"'+(zeigeZu?' checked':'')+'><span>Archiv zeigen ('+zu+')</span></label>':'')+'</div>';
+    '<div class="kt-grid">'+alleK.map(function(p){var n=TODO_N[p.id]||0,pr=TODO_P[p.id],c=!n?'#22C55E':pr<=1?'#F87171':pr<=2?'#F5B70A':'#8FA6FF',al=anAll.filter(function(a){return a.owner===p.id;}),fr=TODO_F[p.id],on=kFilter===p.id;return '<button type="button" class="kt'+(on?' on':'')+'" data-kf="'+(on?'':p.id)+'" aria-pressed="'+on+'"><span class="kt-n">'+E(kname(p))+'</span><span class="sw-muted">'+al.length+' Anlage'+(al.length===1?'':'n')+'</span><span><span class="sw-badge" style="--c:'+c+'">'+(n?n+' offen':'alles erledigt')+'</span></span><span class="sw-muted kt-f">'+(fr?'Frist '+SW.date(fr):'keine Frist')+'</span></button>';}).join('')+(alleK.length?'':'<p class="sw-muted">Noch keine Kunden.</p>')+'</div>'+'<div class="sw-row" style="gap:14px;margin:-8px 0 18px;font-size:14px">'+(kFilter?'<a href="#" data-kf="">← Alle Kunden</a>':'')+(zu?'<label class="sw-check" style="margin:0"><input type="checkbox" id="zz"'+(zeigeZu?' checked':'')+'><span>Archiv zeigen ('+zu+')</span></label>':'')+'</div>';
   var kpiHtml='<div class="sw-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px">'+
     kpi('Kunden',akt.length,akt.filter(function(p){return vm[p.id];}).length+' mit Vollmacht')+
     kpi('Anlagen',an.length,SW.num(kwp)+' kWp gesamt')+
     kpi('Wechsel offen',offenW,'neu, in Prüfung, Angebote, freigegeben')+
     kpi('Aktive Abos',aboL.length,SW.num(jahr,2)+' € pro Jahr netto')+
     '<div class="sw-card" style="margin:0;padding:16px"><div class="sw-muted" style="font-size:13px">Zahlungen</div><div id="kpi_z" style="font-size:26px;font-weight:600;margin:4px 0">…</div><div class="sw-muted" style="font-size:13px" id="kpi_z2">wird aus Stripe geladen</div></div></div>';
-  h+=aufgabenHtml(an,users,vm,r[6]||[],r[7]||[],r[8]||[]);
-  h+='<section style="margin:28px 0 0"><h2 style="margin:0 0 4px">Kunden'+(kFilter?'':' <span class="sw-muted" style="font-weight:400">('+kunden.length+')</span>')+'</h2>'+
+  if(kFilter)h+='<section style="margin:0 0 18px"><h2 style="margin:0 0 4px">Kunde'+(kFilter?'':' <span class="sw-muted" style="font-weight:400">('+kunden.length+')</span>')+'</h2>'+
     kunden.map(function(p){var g=!!p.geschlossen_at,al=anOf[p.id]||[];
       return '<div class="kc"'+(g?' style="opacity:.55"':'')+'><div class="kc-top">'+
         '<div><a class="kc-name" href="#/k/'+p.id+'">'+E(p.name||p.email)+'</a>'+(g?' <span class="sw-badge" style="--c:#B8B8C2">geschlossen</span>':'')+'<div class="sw-muted" style="font-size:14px;margin-top:2px">'+E(p.firma||'')+(p.firma?' · ':'')+E(p.email)+'</div></div>'+
@@ -222,6 +222,7 @@ async function renderList(){
           var frist=!w?'<span class="sw-muted">–</span>':a.kuendigung_bis?'<span'+(d!=null&&d<=45&&OPEN.indexOf(a.status)>=0?' class="sw-red"':'')+'>bis '+SW.date(a.kuendigung_bis)+(d!=null&&d<=45&&OPEN.indexOf(a.status)>=0?' ('+d+' T.)':'')+'</span>':'<span class="sw-muted">Frist offen</span>';
           return '<div class="kc-row"><a href="#/a/'+a.id+'"><strong>'+E(a.name)+'</strong></a><span>'+SW.num(a.kwp,1)+' kWp</span><span>'+(w?SW.badge(a.status):'<span class="sw-badge" style="--c:#8FA6FF">nur Check</span>')+'</span><span>'+frist+'</span><span class="sw-muted">'+docs.length+' Dok. · '+SW.arr(a.angebote).length+' Angeb.</span><span>'+(pc?'Check '+String(pc.monat).slice(5,7)+'/'+String(pc.monat).slice(2,4)+' '+({gruen:'✅',gelb:'⚠️',rot:'❗'}[pc.status]||''):'<span class="sw-muted">kein Check</span>')+'</span><span'+(x?' title="DV-Kosten ca. '+SW.num(x.kosten_jahr,0)+' €/J, günstig ab ca. '+SW.num(x.guenstig_jahr,0)+' €/J ('+x.vergleichspunkte+' Vergleichswerte)"':'')+'>'+(amp?amp[0]+' '+amp[1]+(x.ersparnis_jahr>0?' <span class="sw-muted">−'+SW.num(x.ersparnis_jahr,0)+' €/J</span>':''):'<span class="sw-muted">–</span>')+'</span></div>';}).join(''):'<div class="kc-row"><span class="sw-muted">Noch keine Anlage</span></div>')+'</div>'+(TODO_N[p.id]?'<div style="margin-top:10px;font-size:14px"><span class="sw-badge" style="--c:#F5B70A">'+TODO_N[p.id]+' offen</span> '+(kFilter?'':'<a href="#" data-kf="'+p.id+'">nur diesen Kunden zeigen</a>')+'</div>':'')+'</div>';}).join('')+
     (kunden.length?'':'<p class="sw-muted">Noch keine Kunden.</p>')+'</section>';
+  h+=todoH;
   var fr=an.filter(function(a){return a.kuendigung_bis&&OPEN.indexOf(a.status)>=0&&wechsel(a);}).sort(function(x,y){return x.kuendigung_bis<y.kuendigung_bis?-1:1;});
   var ohne=an.filter(function(a){return !a.kuendigung_bis&&OPEN.indexOf(a.status)>=0&&wechsel(a);});
   var WS=r[6]||[];if(WS.length){var anById={};r[0].forEach(function(x){anById[x.id]=x;});h+='<section class="sw-card" style="border-color:rgba(245,183,10,.5)"><h2>Wartende Abrechnungs-Checks ('+WS.length+')</h2><p class="sw-muted" style="font-size:14px;margin-top:-4px">Das Auslesen ist ausgefallen (z. B. KI-Guthaben leer). Der Kunde hat eine freundliche Meldung bekommen. Nach dem Aufladen hier erneut starten.</p>'+WS.map(function(w){var a=anById[w.anlage_id]||{},u=users[w.owner]||{};return '<div class="kc-row" style="grid-template-columns:minmax(160px,1.3fr) 100px minmax(160px,1.3fr) 1fr 150px"><span><a href="#/a/'+w.anlage_id+'">'+E(a.name||'?')+'</a></span><span>'+String(w.monat).slice(5,7)+'/'+String(w.monat).slice(0,4)+'</span><span>'+E(u.name||u.email||'?')+'</span><span class="sw-muted" style="font-size:13px">'+E(w.fehler||'')+' · '+w.versuche+'×, '+SW.dateTime(w.am)+'</span><button class="sw-btn small" data-wsneu="'+w.anlage_id+'|'+String(w.monat).slice(0,7)+'">Erneut prüfen</button></div>';}).join('')+'</section>';}
